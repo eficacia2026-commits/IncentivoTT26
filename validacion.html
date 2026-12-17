@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validación · Incentivo Canal Tradicional</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--azul:#002060;--azul2:#1646A0;--azul3:#71A0FF;--azul4:#EAF1FF;--fondo:#F4F6FA;--linea:#E3E8F0;--txt:#1E2A3B;--mut:#6B7889;--verde:#16A36A;--amar:#E8A317;--rojo:#D94A4A;--gris:#8993A4;--sh:0 1px 3px rgba(0,32,96,.08),0 4px 14px rgba(0,32,96,.05)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-size:13px}
+button,input,select{font-family:inherit;font-size:12.5px}
+/* header */
+.hd{background:linear-gradient(100deg,var(--azul) 0%,var(--azul2) 100%);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hd h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+.hd .sub{font-size:12px;opacity:.85;margin-top:2px}
+.hd-a{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hb{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.hb:hover{background:rgba(255,255,255,.22)}
+.hb-pri{background:#fff;color:var(--azul);border-color:#fff;font-weight:700}
+.hb-pri:hover{background:var(--azul4)}
+#baseSel{max-width:240px;border-radius:6px;padding:6px 8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff}
+#baseSel option{color:var(--txt)}
+.rel{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--linea);border-radius:8px;box-shadow:0 10px 30px rgba(0,32,96,.18);min-width:290px;padding:6px;z-index:60;display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.menu button{background:none;border:0;text-align:left;padding:9px 12px;border-radius:6px;color:var(--txt);cursor:pointer}
+.menu button:hover{background:var(--azul4);color:var(--azul)}
+/* filter bar */
+.fbar{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--linea);padding:10px 22px;box-shadow:var(--sh)}
+.ms-row,.ms-row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ms-row2{margin-top:8px}
+.msb{background:#fff;border:1px solid #C9D2DF;border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--txt);display:inline-flex;align-items:center;gap:6px}
+.msb:hover{border-color:var(--azul)}
+.msb.on{border-color:var(--azul);background:var(--azul4);color:var(--azul);font-weight:600}
+.msb:disabled{opacity:.5;cursor:not-allowed}
+.msb .cnt{background:var(--azul);color:#fff;border-radius:10px;padding:0 7px;font-size:11px}
+.ms-row2 label{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:12px}
+.ms-row2 select,.ms-row2 input[type=date]{border:1px solid #C9D2DF;border-radius:6px;padding:5px 7px;color:var(--txt);background:#fff}
+.hb-clear{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:700;margin-left:auto}
+.hb-clear:hover{background:var(--azul2)}
+.cntreg{font-size:12px;color:var(--mut)}
+.cntreg b{color:var(--azul)}
+.chips-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip-act{background:var(--azul4);color:var(--azul);border-radius:12px;padding:3px 10px;font-size:11.5px}
+/* popover */
+.pop{position:fixed;width:320px;background:#fff;border:1px solid var(--linea);border-radius:10px;box-shadow:0 14px 40px rgba(0,32,96,.22);z-index:80;padding:12px}
+.pop[hidden]{display:none}
+.pop-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pop-h button{background:none;border:0;cursor:pointer;color:var(--mut);font-size:14px}
+.pop input[type=text],.pop input#msQ{width:100%;border:1px solid #C9D2DF;border-radius:6px;padding:7px 9px}
+.pop-a{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.pop-a button{background:var(--azul4);color:var(--azul);border:0;border-radius:5px;padding:4px 9px;cursor:pointer;font-size:11.5px}
+.pop-a span{margin-left:auto;font-size:11px;color:var(--mut)}
+.pop-l{max-height:300px;overflow:auto;border-top:1px solid var(--linea);padding-top:6px}
+.mso{display:flex;gap:8px;align-items:flex-start;padding:5px 4px;border-radius:5px;cursor:pointer}
+.mso:hover{background:var(--fondo)}
+.mso input{margin-top:2px}
+/* tabs */
+nav.tabs{display:flex;gap:4px;padding:0 22px;background:#fff;border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:35;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;cursor:pointer;color:var(--mut);font-weight:600;white-space:nowrap}
+nav.tabs button:hover{color:var(--azul)}
+nav.tabs button.on{color:var(--azul);border-bottom-color:var(--azul)}
+main{padding:18px 22px 40px}
+.panel{display:none}
+.panel.active{display:block}
+/* kpis & cards */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:var(--sh);border-top:3px solid var(--azul);min-width:0}
+.kpi.k2{border-top-color:var(--azul3)}
+.kpi .v{font-size:24px;font-weight:700;color:var(--azul);line-height:1.15;word-break:break-word}
+.kpi .l{font-size:12px;font-weight:700;color:var(--txt);margin-top:4px}
+.kpi .d{font-size:11px;color:var(--mut);margin-top:2px}
+.kpi .s{font-size:11px;color:var(--azul2);margin-top:6px;font-weight:600}
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.gw{grid-template-columns:2fr 1fr}
+.cbox,.card{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:var(--sh);min-width:0}
+.cbox h4,.card h3{margin:0 0 10px;font-size:13px;color:var(--azul);font-weight:700}
+.cbox .cnote{font-size:11px;color:var(--mut);margin-top:6px}
+.cw{position:relative;width:100%}
+.nodata{color:var(--mut);font-size:12px;padding:30px 10px;text-align:center}
+.hall{background:#fff;border-radius:10px;padding:16px 18px;box-shadow:var(--sh);border-left:4px solid var(--azul)}
+.hall h3{margin:0 0 10px;font-size:13px;color:var(--azul)}
+.hall ul{margin:0;padding-left:18px;line-height:1.6}
+.hall li b{color:var(--azul)}
+.note{background:var(--azul4);color:#23406f;border-radius:8px;padding:9px 12px;margin:0 0 12px;font-size:12px;line-height:1.5}
+.warn{background:#FFF6D6;color:#6B4E00;border-radius:8px;padding:9px 12px;margin:6px 0;font-size:12px;line-height:1.5}
+/* podium */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:14px;margin-bottom:16px;align-items:end}
+.pod{background:#fff;border-radius:12px;padding:16px;box-shadow:var(--sh);border-top:5px solid #C9D2DF;position:relative}
+.pod.p1{border-top-color:#D4A017;transform:translateY(-10px)}
+.pod.p2{border-top-color:#8993A4}
+.pod.p3{border-top-color:#B0703C}
+.pod .pos{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.pod .nm{font-size:14px;font-weight:700;color:var(--azul);margin:6px 0 4px;line-height:1.3}
+.pod .sp{font-size:11.5px;color:var(--mut)}
+.pod .pt{font-size:26px;font-weight:800;color:var(--azul);margin-top:8px}
+.pod .pc{font-size:12px;color:var(--mut)}
+/* tables */
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.tools input{border:1px solid #C9D2DF;border-radius:6px;padding:7px 10px;min-width:260px}
+.tools .sp{margin-left:auto}
+.tw{max-height:560px;overflow:auto;border:1px solid var(--linea);border-radius:8px;background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
+th{background:var(--azul);color:#fff;padding:8px 9px;text-align:left;position:sticky;top:0;white-space:nowrap;cursor:default;z-index:1}
+th[data-sort]{cursor:pointer}
+th[data-sort]:hover{background:var(--azul2)}
+th.wrap{white-space:normal;min-width:80px;font-size:11px}
+td{padding:7px 9px;border-bottom:1px solid var(--linea);white-space:nowrap}
+tbody tr:nth-child(even) td{background:#FAFBFD}
+tbody tr:hover td{background:var(--azul4)}
+td.num,th.num{text-align:right}
+tr[data-uid]{cursor:pointer}
+tr.rk1 td{background:#FFF6D6!important;font-weight:600}
+tr.rk2 td{background:#EEF2F7!important;font-weight:600}
+tr.rk3 td{background:#F8E7D8!important;font-weight:600}
+.pc-hi{color:var(--verde);font-weight:700}.pc-mid{color:var(--amar);font-weight:700}.pc-lo{color:var(--rojo);font-weight:700}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.t-ok{background:var(--verde)}.t-no{background:var(--rojo)}.t-pen{background:var(--amar);color:#4a3500}.t-gri{background:var(--gris)}
+.bar-p{height:7px;background:var(--linea);border-radius:4px;width:86px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+.bar-p>i{display:block;height:100%;background:var(--verde)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:12px;color:var(--mut)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+details.tbl{margin-top:18px;background:#fff;border-radius:10px;box-shadow:var(--sh);padding:4px 16px 14px}
+details.tbl summary{cursor:pointer;font-weight:700;color:var(--azul);padding:12px 0;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+/* catalog */
+.sec{font-size:12px;color:var(--azul);text-transform:uppercase;letter-spacing:.07em;margin:20px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--azul);display:flex;justify-content:space-between;align-items:baseline}
+.sec span{font-size:11px;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.cc{background:#fff;border:1px solid var(--linea);border-radius:8px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .15s,border-color .15s}
+.cc:hover{border-color:var(--azul3);box-shadow:0 6px 18px rgba(0,32,96,.12)}
+.cc-img{position:relative;aspect-ratio:4/3;background:#EEF1F6}
+.cc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cc-tag{position:absolute;left:0;bottom:0;background:var(--azul);color:#fff;font-size:10px;font-weight:700;letter-spacing:.06em;padding:4px 9px}
+.cc-body{padding:10px 12px;font-size:11.5px;color:var(--mut);line-height:1.4}
+.cc-pdv{font-weight:700;font-size:12.5px;color:var(--azul);margin-bottom:6px;line-height:1.3}
+.cc-meta{display:flex;justify-content:space-between;gap:6px;margin-top:2px}
+.cc-st{margin-top:8px;padding-top:8px;border-top:1px solid var(--linea)}
+.crit{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--linea);display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;font-size:11px;color:var(--txt)}
+.crit .ok,.vck.ok{color:var(--verde);font-weight:700}
+.crit .no,.vck.no{color:var(--rojo);font-weight:700}
+.crit .pend,.vck.pend{color:var(--mut)}
+.nofoto{background:#FFF6D6;color:#6B4E00;padding:14px;font-size:11px;text-align:center;height:100%;display:flex;align-items:center;justify-content:center}
+/* modals & viewer */
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.62);display:flex;align-items:center;justify-content:center;z-index:100;padding:18px}
+.modal[hidden]{display:none}
+.mbox2{background:#fff;border-radius:12px;width:min(980px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mbox2.wide{width:min(1100px,100%)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--linea);color:var(--azul);font-size:14px}
+.mb{padding:16px 18px;overflow:auto}
+.x2{background:none;border:0;font-size:16px;cursor:pointer;color:var(--mut);padding:4px 8px}
+.vbox{position:relative;display:flex;background:#fff;border-radius:12px;overflow:hidden;width:min(1180px,100%);max-height:92vh;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.vmain{flex:1;background:#0B1A33;display:flex;align-items:center;justify-content:center;position:relative;min-height:420px}
+.vmain img{max-width:100%;max-height:88vh;object-fit:contain;display:block}
+.vaside{width:300px;padding:18px;overflow:auto;border-left:1px solid var(--linea)}
+.vaside h4{margin:0 0 4px;color:var(--azul);font-size:14px}
+.vaside .vm{font-size:12px;color:var(--mut);line-height:1.6}
+.vaside .vm b{color:var(--txt)}
+.vck{display:block;background:var(--fondo);color:var(--azul);font-size:12px;padding:6px 10px;border-radius:5px;font-weight:600;margin-top:6px}
+.vaside a{display:inline-block;margin-top:14px;color:var(--azul2);font-size:12px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.92);border:0;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;color:var(--azul);box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:2}
+.nav.prev{left:10px}.nav.next{right:10px}
+.verr{background:#FFF6D6;color:#6B4E00;padding:14px;border-radius:8px;margin:20px}
+.vcount{position:absolute;left:14px;bottom:12px;color:#fff;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:10px;font-size:11px}
+.det-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.det-k .b{background:var(--fondo);border-radius:8px;padding:10px 12px}
+.det-k .b .l{font-size:11px;color:var(--mut)}
+.det-k .b .v{font-size:18px;font-weight:700;color:var(--azul)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+.thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;cursor:zoom-in}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--azul);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:200;max-width:90vw}
+.toast.show{display:block}
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.cfg{display:flex;flex-direction:column;gap:4px}
+.cfg input,.cfg select{border:1px solid #C9D2DF;border-radius:6px;padding:6px 8px}
+.fg{display:flex;flex-direction:column;gap:3px}
+.btn{background:var(--azul);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.sec2{background:var(--azul4);color:var(--azul)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+@media(max-width:760px){.g2,.gw{grid-template-columns:1fr}.podium{grid-template-columns:1fr}.pod.p1{transform:none}.vbox{flex-direction:column}.vaside{width:auto}}
+@media print{
+  .hd,.fbar,nav.tabs,.modal,.pop,.toast,.noprint,.tools,.hd-a,.hb,.menu{display:none!important}
+  body{background:#fff}main{padding:0}
+  .panel{display:none!important}.panel.active{display:block!important}
+  .cbox,.card,.kpi,.cc,.pod,details.tbl{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  .tw{max-height:none;overflow:visible}th{position:static}
+  details.tbl{display:block}
+}
+#btnBase,#baseSel,.hb-pri{display:none!important}
+</style>
+<script>(function(){var r=sessionStorage.getItem('rol');var ok={incentivo:['admin','cliente'],validacion:['admin','supervisor'],actualizar:['admin']};var p=location.pathname.split('/').pop().replace('.html','');if(!r||(ok[p]||[]).indexOf(r)<0){location.replace('index.html');}})();</script>
+</head>
+<body>
+<header class="hd">
+  <div>
+    <h1>Validación · Incentivo Canal Tradicional</h1>
+    <div class="sub">Unilever · noviembre–diciembre 2026 · <span id="status">Sin base cargada</span></div>
+  </div>
+  <div class="hd-a">
+    <select id="baseSel" title="Bases guardadas"></select>
+    <button class="hb" id="btnBase">Abrir base</button>
+    <label class="hb hb-pri">Cargar CSV<input type="file" id="fileIn" accept=".csv,.txt" hidden></label>
+    <div class="rel">
+      <button class="hb" id="btnExp">Exportar ▾</button>
+      <div class="menu" id="expMenu" hidden>
+        <button onclick="expRanking();closeMenus()">Ranking (Excel con tabla)</button>
+        <button onclick="expConsolidado();closeMenus()">Consolidado de resultados (Excel)</button>
+        <button onclick="expDetalle();closeMenus()">Detalle SOS, planometría y extravisibilidad (Excel)</button>
+        <button onclick="expPDV();closeMenus()">Base de PDV evaluados (Excel)</button>
+        <button onclick="expCSV();closeMenus()">Resultados (CSV)</button>
+      </div>
+    </div>
+    <button class="hb" id="btnCfg">Configuración</button>
+    <button class="hb" id="btnPrint">Imprimir</button>
+  </div>
+</header>
+
+<div class="fbar">
+  <div class="ms-row" id="msBar"></div>
+  <div class="ms-row2">
+    <label>Estado <select id="fEst"><option value="">Todos</option><option>Cumple</option><option>No cumple</option><option>Pendiente</option></select></label>
+    <label>Indicador (orden del ranking) <select id="fInd"><option value="total">Total</option><option value="sos">SOS</option><option value="plan">Planometría</option><option value="ext">Extravisibilidad</option></select></label>
+    <label>Desde <input type="date" id="fDesde"></label>
+    <label>Hasta <input type="date" id="fHas"></label>
+    <span class="cntreg" id="fSum"></span>
+    <button class="hb-clear btn" id="btnLimpiar">LIMPIAR TODOS LOS FILTROS</button>
+  </div>
+  <div class="chips-act" id="fAct"></div>
+</div>
+
+<div id="chNotice" class="warn" hidden style="margin:10px 22px 0">Chart.js no cargó (sin conexión a cdn.jsdelivr.net). Las tablas y cálculos funcionan; los gráficos aparecerán con conexión.</div>
+
+<nav class="tabs" id="tabs">
+  
+  <button data-t="rank" class="on">Ranking</button>
+  <button data-t="sos">SOS</button>
+  <button data-t="ejec">Ejecución</button>
+  <button data-t="ext">Extravisibilidad</button>
+</nav>
+
+<main>
+  <section class="panel" id="p-dash"><div id="dash"></div></section>
+  <section class="panel active" id="p-rank"><div id="rank"></div></section>
+  <section class="panel" id="p-sos"><div id="sos"></div></section>
+  <section class="panel" id="p-ejec"><div id="ejec"></div></section>
+  <section class="panel" id="p-ext"><div id="ext"></div></section>
+</main>
+
+<div class="pop" id="msPop" hidden>
+  <div class="pop-h"><b id="msTitle"></b><button id="msClose" title="Cerrar">✕</button></div>
+  <input type="text" id="msQ" placeholder="Buscar…">
+  <div class="pop-a"><button id="msAll">Seleccionar todo</button><button id="msNone">Limpiar</button><span id="msCount"></span></div>
+  <div class="pop-l" id="msList"></div>
+</div>
+
+<div class="modal" id="cfgModal" hidden>
+  <div class="mbox2">
+    <div class="mh"><b>Configuración y validación del incentivo</b><button class="x2" data-close="cfgModal">✕</button></div>
+    <div class="mb" id="cfgBody">
+
+  <div class="note">Los valores marcados como <b>provisionales</b> o vacíos no están definidos en la imagen del incentivo. Mientras estén vacíos, el indicador aparece como <b>Pendiente de validación</b> y nunca se asigna cero ni cumplimiento automático.</div>
+  <div class="grid2">
+    <div class="card"><h3>A. SOS (40 pts)</h3>
+      <div class="cfg"><label>Participación BPC de referencia (%) <i>— vacío = pendiente</i></label><input type="number" step="0.01" id="cBase"></div>
+      <div class="cfg"><label>Incremento requerido (puntos porcentuales)</label><input type="number" step="0.01" id="cInc"></div>
+      <div class="cfg"><label>Puntos del indicador SOS</label><input type="number" step="1" id="cSOS"></div>
+      <div class="cfg"><label>Competencia en Tratamiento (4 preguntas con el mismo texto)</label><select id="cComp"><option value="sum">Sumar las 4</option><option value="max">Tomar el máximo</option></select></div>
+    </div>
+    <div class="card"><h3>B. Planometría (30 pts + POP)</h3>
+      <div class="cfg"><label>Puntos del indicador planometría</label><input type="number" step="1" id="cPlan"></div>
+      <div class="cfg"><label>Peso de categoría: Capilares cosméticos <i>(provisional: 1)</i></label><input type="number" step="0.1" id="cwCOS"></div>
+      <div class="cfg"><label>Peso de categoría: Capilares anticaspa</label><input type="number" step="0.1" id="cwANT"></div>
+      <div class="cfg"><label>Peso de categoría: Tratamiento capilar</label><input type="number" step="0.1" id="cwTRA"></div>
+      <div class="cfg"><label>Peso de criterio: Lineamiento</label><input type="number" step="0.1" id="cwLIN"></div>
+      <div class="cfg"><label>Peso de criterio: Secuencias de variante</label><input type="number" step="0.1" id="cwSEC"></div>
+      <div class="cfg"><label>Peso de criterio: Precios correctos</label><input type="number" step="0.1" id="cwPRE"></div>
+      <div class="cfg"><label>Peso de criterio: Ejecución material POP</label><input type="number" step="0.1" id="cwPOP"></div>
+      <div class="cfg"><label>Puntos adicionales por cada ejecución POP válida</label><input type="number" step="0.5" id="cPOP"></div>
+      <div class="cfg"><label>Exigir foto para considerar POP válida</label><input type="checkbox" id="cFotoPOP"></div>
+    </div>
+    <div class="card"><h3>C. Extravisibilidad (30 pts)</h3>
+      <div class="cfg"><label>Puntos del indicador extravisibilidad</label><input type="number" step="1" id="cExt"></div>
+      <div class="cfg"><label>Meta de PDV con extravisibilidad válida <i>— vacío = pendiente</i></label><input type="number" step="1" id="cMeta"></div>
+      <div class="cfg"><label>Exigir foto para considerar válida la extravisibilidad</label><input type="checkbox" id="cFotoExt"></div>
+    </div>
+    <div class="card"><h3>General</h3>
+      <div class="cfg"><label>Umbral de cumplimiento para «Cumple» (%) <i>— provisional</i></label><input type="number" step="1" id="cUmbral"></div>
+      <div class="cfg"><label>Criterio de desempate</label><select id="cDesem"><option value="sos">Mayor puntaje SOS</option><option value="plan">Mayor puntaje planometría</option><option value="pdv">Más PDV evaluados</option><option value="nombre">Nombre (A–Z)</option></select></div>
+      <div class="cfg"><label>Excluir usuarios de prueba (USUARIO PRUEBA)</label><input type="checkbox" id="cPrueba"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="btnGuardarCfg">Guardar y recalcular</button><button class="btn" id="btnResetCfg">Restablecer valores</button></div>
+    </div>
+  </div>
+  <div class="card"><h3>Reglas aplicadas (supuestos de cálculo)</h3>
+    <ul class="reglas">
+      <li><b>Envío:</b> cada sección del formulario guardada con su fecha/hora, PDV y mercaderista. Se descartan filas inactivas o borradas.</li>
+      <li><b>Última captura válida:</b> por PDV y categoría en SOS y planometría, y por PDV en extravisibilidad. Un envío sin datos (p. ej. «¿desea actualizar?» = No) no reemplaza una captura anterior válida.</li>
+      <li><b>SOS:</b> participación BPC = (Savital + Sedal + Dove) / total de caras, incluida la competencia, por mercaderista. Si el incremento sobre la referencia es ≥ al configurado, se asignan los puntos; si no, cero. Sin referencia, queda pendiente. En anticaspa el formulario no tiene pregunta «CARAS DOVE», así que Dove se toma como 0 de forma estructural.</li>
+      <li><b>Planometría:</b> 12 criterios (4 por categoría). Un criterio no marcado en una categoría capturada es «No cumplido»; una categoría sin captura es «Sin información». Puntaje = puntos × % ponderado de criterios evaluados.</li>
+      <li><b>POP adicional:</b> +1 por cada PDV-categoría con «Ejecución material POP» marcada en su última captura (y foto, si se exige). No se suma dos veces la misma evidencia.</li>
+      <li><b>Extravisibilidad:</b> válida = «¿cuenta con extravisibilidad?» = Sí + tipo seleccionado + foto. Puntaje = puntos × PDV válidos / meta (meta pendiente hasta configurarla).</li>
+      <li><b>Estado:</b> «Pendiente» si queda algún indicador sin dato o sin configuración; si no, «Cumple» cuando el % ≥ umbral y «No cumple» en caso contrario.</li>
+    </ul>
+  </div>
+  <div class="card"><h3>Validación de la base cargada</h3><div id="valBox"></div></div>
+  <div class="row"><button class="btn" onclick="window.print()">🖨 Imprimir configuración y validación</button></div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="detModal" hidden>
+  <div class="mbox2 wide">
+    <div class="mh"><b id="detTitle"></b><button class="x2" data-close="detModal">✕</button></div>
+    <div class="mb" id="detBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="viewer" hidden>
+  <div class="vbox">
+    <div class="vmain">
+      <button class="nav prev" onclick="stepV(-1)" title="Anterior">‹</button>
+      <img id="vImg" alt="Evidencia fotográfica">
+      <div class="verr" id="vErr" hidden>⚠ La foto no está disponible (enlace vencido o sin acceso).</div>
+      <span class="vcount" id="vCount"></span>
+      <button class="nav next" onclick="stepV(1)" title="Siguiente">›</button>
+    </div>
+    <aside class="vaside">
+      <div id="vCap"></div>
+      <div id="vSide"></div>
+      <a id="vLink" target="_blank" rel="noopener">Abrir foto original ↗</a>
+      <div style="margin-top:10px;font-size:11px;color:var(--mut)">Teclas ← → para cambiar de foto · Esc para cerrar</div>
+    </aside>
+    <button class="x2" style="position:absolute;right:8px;top:6px;z-index:3" onclick="closeV()">✕</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.VAL_MODE=true;
+/* ==================== CORE (sin DOM) — CORE-START ==================== */
+const PTS_BASE=100;
+const DEF_CFG={baseline:null,incremento:2,puntosSOS:40,puntosPlan:30,puntosExt:30,metaExt:null,puntosPOP:1,reqFotoPOP:true,reqFotoExt:true,compMode:'sum',wCat:{COS:1,ANT:1,TRA:1},wCrit:{LIN:1,SEC:1,PRE:1,POP:1},umbral:100,desempate:'sos',excluirPrueba:true};
+function loadCfg(){try{return Object.assign(structuredClone(DEF_CFG),JSON.parse(localStorage.getItem('inc_tt_cfg')||'{}'));}catch(e){return structuredClone(DEF_CFG);}}
+let CFG=loadCfg();
+function saveCfg(){try{localStorage.setItem('inc_tt_cfg',JSON.stringify(CFG));}catch(e){}}
+
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+const num=v=>{const t=String(v??'').trim().replace(',','.');if(t==='')return null;const x=Number(t);return isFinite(x)?x:null;};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const avg=a=>a.length?sum(a)/a.length:0;
+const topKey=o=>{const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);return e.length?e[0][0]:'';};
+
+const CATS=[{key:'COS',label:'Capilares cosméticos',n:'COSMETIC'},{key:'ANT',label:'Capilares anticaspa',n:'ANTICASPA'},{key:'TRA',label:'Tratamiento capilar',n:'TRATAMIENTO'}];
+const CRITS=[{key:'LIN',label:'Lineamiento',n:'LINEAMIENTO'},{key:'SEC',label:'Secuencias de variante',n:'SECUENCIA'},{key:'PRE',label:'Precios correctos',n:'PRECIO'},{key:'POP',label:'Ejecución material POP',n:'POP'}];
+const CATLBL=Object.fromEntries(CATS.map(c=>[c.key,c.label]));
+const catOf=t=>{const n=norm(t);const c=CATS.find(c=>n.includes(c.n));return c?c.key:null;};
+const isCrit=r=>norm(r.pregunta).includes('SELECCIONE LAS EJECUCIONES');
+const isPhotoQ=r=>{const n=norm(r.pregunta);return n.includes('FOTO PLANOMETRIA')||n.includes('SUBA FOTO');};
+const isExtBool=r=>norm(r.pregunta).includes('CUENTA CON EXTRAVISIBILIDAD');
+const isSosCara=r=>norm(r.pregunta).startsWith('CARAS');
+
+function parseCSV(text){
+  if(text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+  const nl=text.indexOf('\n');
+  const first=text.slice(0,nl>0?nl:2000);
+  const d=(first.split(';').length>first.split(',').length)?';':',';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"') q=true;
+    else if(c===d){row.push(f);f='';}
+    else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';}
+    else if(c!=='\r') f+=c;
+  }
+  if(f.length||row.length){row.push(f);rows.push(row);}
+  const head=(rows.shift()||[]).map(h=>h.trim());
+  return rows.filter(r=>r.length>=2).map(r=>{const o={};head.forEach((h,j)=>o[h]=(r[j]??'').trim());return o;});
+}
+
+function toRecords(raw){
+  const recs=[];let descartados=0;
+  for(const x of raw){
+    const act=(x['Está Activo']||'').toLowerCase()==='true';
+    const del=(x['Se ha borrado']||'').toLowerCase()==='true';
+    const actN=(x['Está activo nombre']||'').toLowerCase();
+    if(!act||del||actN==='false'){descartados++;continue;}
+    const ts=x['Creado en']||'';
+    const b=(x['Respuesta booleana']||'').toLowerCase();
+    recs.push({id:x['ID'],ts,date:ts.slice(0,10),pdvId:x['ID PDV'],pdv:x['Nombre PDV'],userId:x['Creado por'],user:x['Creado por -Nombre'],
+      sup:x['Jefe directo nombre']||'',regional:x['Regional'],ciudad:x['Ciudad'],canal:x['Canal'],subcanal:x['Sub Canal'],cadena:x['Cadena'],formato:x['Formato'],
+      seccion:x['Nombre Sección'],pregunta:x['Pregunta'],opcion:x['Opcion de respuesta'],texto:x['Respuesta de texto'],numero:x['Respuesta numérica'],
+      bool:b==='true'?true:b==='false'?false:null,archivo:x['Respuesta de archivo'],
+      subKey:ts+'|'+x['ID PDV']+'|'+x['Creado por']+'|'+x['Nombre Sección']});
+  }
+  return {recs,descartados,total:raw.length};
+}
+
+function filterRecs(recs,F){
+  return recs.filter(r=>(!F.regional||r.regional===F.regional)&&(!F.ciudad||r.ciudad===F.ciudad)&&(!F.user||r.userId===F.user)
+    &&(!F.canal||r.canal===F.canal)&&(!F.subcanal||r.subcanal===F.subcanal)&&(!F.cadena||r.cadena===F.cadena)
+    &&(!F.pdv||r.pdvId===F.pdv)&&(!F.desde||r.date>=F.desde)&&(!F.hasta||r.date<=F.hasta)
+    &&!(CFG.excluirPrueba&&/PRUEBA/i.test(r.user||'')));
+}
+
+function buildModel(recs){
+  // 1) Envíos: una sección de formulario por PDV, usuario y fecha/hora
+  const subs=new Map();
+  for(const r of recs){
+    let s=subs.get(r.subKey);
+    if(!s){s={key:r.subKey,ts:r.ts,date:r.date,pdvId:r.pdvId,userId:r.userId,sn:norm(r.seccion),seccion:r.seccion,rows:[]};subs.set(r.subKey,s);}
+    s.rows.push(r);
+  }
+  const list=[...subs.values()].sort((a,b)=>a.ts<b.ts?-1:a.ts>b.ts?1:0);
+
+  // 2) Última captura válida por slot (sin reemplazar con envíos vacíos)
+  const slot={sos:{},plan:{},ext:{}},hist={sos:{},plan:{},ext:{}};
+  let sosSinCaras=0,planVacios=0;
+  const put=(k,key,s,rows)=>{slot[k][key]={sub:s,rows};hist[k][key]=(hist[k][key]||0)+1;};
+  for(const s of list){
+    if(s.sn.startsWith('SOS')){
+      const c=catOf(s.seccion);
+      const rows=s.rows.filter(isSosCara);
+      if(!rows.length){sosSinCaras++;continue;}
+      if(c) put('sos',s.pdvId+'|'+c,s,rows);
+    }else if(s.sn.includes('PLANOMETRIA')){
+      if(!s.rows.some(isCrit)) planVacios++;
+      for(const c of CATS){
+        const rows=s.rows.filter(r=>catOf(r.pregunta)===c.key&&(isCrit(r)||isPhotoQ(r)));
+        if(rows.length) put('plan',s.pdvId+'|'+c.key,s,rows);
+      }
+    }else if(s.sn.includes('EXTRAVISIBILIDAD')){
+      if(s.rows.some(r=>isExtBool(r)&&r.bool!==null)) put('ext',s.pdvId,s,s.rows);
+    }
+  }
+
+  // 3) PDV y su metadato más reciente
+  const pdvs=new Map();
+  for(const r of recs){
+    let m=pdvs.get(r.pdvId);
+    if(!m){m={id:r.pdvId,last:''};pdvs.set(r.pdvId,m);}
+    if(r.ts>=m.last) Object.assign(m,{last:r.ts,name:r.pdv,userId:r.userId,user:r.user,regional:r.regional,ciudad:r.ciudad,canal:r.canal,subcanal:r.subcanal,cadena:r.cadena,formato:r.formato,sup:r.sup});
+  }
+  const bump=(d,cur)=>(d&&(!cur||d>cur))?d:cur;
+
+  // 4) Evaluación por PDV
+  const ev=new Map();
+  for(const [pid,m] of pdvs){
+    const e={pid,m,sos:{},plan:{},pop:{},ext:{status:'sin',tipo:'',fotos:0,date:null},any:false,last:null};
+    for(const c of CATS){
+      const sl=slot.sos[pid+'|'+c.key];
+      if(sl){
+        const vals=f=>sl.rows.filter(r=>f(norm(r.pregunta))).map(r=>num(r.texto)??num(r.numero)).filter(v=>v!==null);
+        const Sv=vals(n=>n==='CARAS SAVITAL'),Sev=vals(n=>n==='CARAS SEDAL'),Dv=vals(n=>n==='CARAS DOVE'),Cv=vals(n=>n.includes('COMPETENCIA'));
+        const x={date:sl.sub.date};
+        // Anticaspa no tiene pregunta «CARAS DOVE» en el formulario: Dove = 0 de forma estructural
+        const dOk=c.key==='ANT'||Dv.length>0;
+        if(Sv.length&&Sev.length&&dOk&&Cv.length) Object.assign(x,{S:sum(Sv),Se:sum(Sev),D:c.key==='ANT'?0:sum(Dv),C:CFG.compMode==='max'?Math.max(...Cv):sum(Cv)});
+        else x.incompleto=true;
+        e.sos[c.key]=x;e.any=true;e.last=bump(sl.sub.date,e.last);
+      }
+      const pl=slot.plan[pid+'|'+c.key];
+      const st={};
+      if(pl){
+        for(const cr of CRITS) st[cr.key]=pl.rows.some(r=>isCrit(r)&&norm(r.opcion).includes(cr.n))?'ok':'no';
+        const fotos=pl.rows.filter(r=>isPhotoQ(r)&&r.archivo).length;
+        e.plan[c.key]={st,fotos,date:pl.sub.date};
+        e.pop[c.key]=st.POP==='ok'&&(!CFG.reqFotoPOP||fotos>0);
+        e.any=true;e.last=bump(pl.sub.date,e.last);
+      }else{
+        for(const cr of CRITS) st[cr.key]='pend';
+        e.plan[c.key]={st,fotos:0,date:null};
+        e.pop[c.key]=false;
+      }
+    }
+    const xl=slot.ext[pid];
+    if(xl){
+      const b=xl.rows.find(isExtBool),op=xl.rows.find(r=>norm(r.pregunta).includes('SELECCIONE LA EXTRAVISIBILIDAD'));
+      const fotos=xl.rows.filter(r=>isPhotoQ(r)&&r.archivo).length;
+      const tipo=op&&op.opcion?op.opcion:'';
+      let status='pend';
+      if(b.bool===false) status='no';
+      else if(b.bool===true&&tipo&&(!CFG.reqFotoExt||fotos>0)) status='valida';
+      e.ext={status,tipo,fotos,date:xl.sub.date};e.any=true;e.last=bump(xl.sub.date,e.last);
+    }
+    ev.set(pid,e);
+  }
+
+  // 5) Mercaderistas (identificados por "Creado por")
+  const users=new Map();
+  for(const [pid,m] of pdvs){
+    if(!users.has(m.userId)) users.set(m.userId,{id:m.userId,name:m.user,regional:m.regional,ciud:{},pdvIds:[]});
+    const u=users.get(m.userId);
+    u.pdvIds.push(pid);u.name=m.user;u.regional=m.regional;u.ciud[m.ciudad]=(u.ciud[m.ciudad]||0)+1;
+  }
+  const W=(c,k)=>(CFG.wCat[c]??1)*(CFG.wCrit[k]??1);
+  const meta=CFG.metaExt>0?CFG.metaExt:null;
+
+  const res=[];
+  for(const u of users.values()){
+    const reasons=[];
+    const tot={S:0,Se:0,D:0,C:0},cat={};
+    CATS.forEach(c=>cat[c.key]={S:0,Se:0,D:0,C:0});
+    let sosSin=0,sosInc=0,pdvEval=0,popN=0,evalW=0,metW=0,pendCrit=0,lastDate='',triOk=0,triNo=0;
+    const cells={},tipos={};
+    let vN=0,pN=0,nN=0,capN=0,fotosExt=0;
+    for(const pid of u.pdvIds){
+      const e=ev.get(pid);
+      if(e.any) pdvEval++;
+      if(e.last&&e.last>lastDate) lastDate=e.last;
+      for(const c of CATS){
+        const x=e.sos[c.key];
+        if(!x) sosSin++;
+        else if(x.incompleto) sosInc++;
+        else for(const k of ['S','Se','D','C']){tot[k]+=x[k];cat[c.key][k]+=x[k];}
+        const p=e.plan[c.key];
+        for(const cr of CRITS){
+          const s=p.st[cr.key],w=W(c.key,cr.key),id=c.key+'|'+cr.key;
+          cells[id]=cells[id]||{ok:0,no:0,pend:0};
+          cells[id][s==='ok'?'ok':s==='no'?'no':'pend']++;
+          if(s==='pend'){pendCrit++;continue;}
+          if(cr.key!=='POP'){if(s==='ok')triOk++;else if(s==='no')triNo++;}
+          evalW+=w;if(s==='ok') metW+=w;
+        }
+        if(e.pop[c.key]) popN++;
+      }
+      const x=e.ext;
+      if(x.status==='valida'){vN++;capN++;fotosExt+=x.fotos;}
+      else if(x.status==='pend'){pN++;capN++;fotosExt+=x.fotos;}
+      else if(x.status==='no'){nN++;capN++;}
+      if(x.tipo) tipos[x.tipo]=(tipos[x.tipo]||0)+1;
+    }
+    // SOS
+    const totFaces=tot.S+tot.Se+tot.D+tot.C,bpc=tot.S+tot.Se+tot.D;
+    const share=totFaces?bpc/totFaces:null;
+    let sosPts=null;
+    if(!totFaces) reasons.push('SOS sin caras registradas');
+    if(sosSin) reasons.push(`SOS: ${sosSin} PDV-categoría sin captura`);
+    if(sosInc) reasons.push(`SOS: ${sosInc} PDV-categoría con captura incompleta`);
+    if(totFaces&&CFG.baseline==null) reasons.push('SOS: falta base de comparación (participación de referencia)');
+    if(totFaces&&CFG.baseline!=null) sosPts=(share*100-CFG.baseline)>=CFG.incremento?CFG.puntosSOS:0;
+    // Planometría
+    const planPct=evalW?metW/evalW:null;
+    const PLAN_TRI=CATS.length*(CRITS.length-1);
+    const planPts=triNo>0?0:(triOk===PLAN_TRI?CFG.puntosPlan:null);
+    if(planPct==null) reasons.push('Planometría sin registros');
+    else if(pendCrit) reasons.push(`Planometría: ${pendCrit} criterios sin información`);
+    // Extravisibilidad
+    const extPts=(capN===0||meta==null)?null:Math.min(CFG.puntosExt,CFG.puntosExt*vN/meta);
+    if(capN===0) reasons.push('Extravisibilidad sin registros');
+    else if(meta==null) reasons.push('Extravisibilidad: falta meta de PDV configurada');
+    if(pN) reasons.push(`Extravisibilidad: ${pN} PDV con tipo o evidencia incompleta`);
+    // Totales
+    const popPts=popN*CFG.puntosPOP;
+    const base=sum([sosPts,planPts,extPts].filter(v=>v!=null));
+    const total=base+popPts;
+    const pctBase=base/PTS_BASE;
+    const estado=pctBase*100>=CFG.umbral?'Cumple':'No cumple';
+    res.push({id:u.id,name:u.name,regional:u.regional,ciudad:topKey(u.ciud),pdvIds:u.pdvIds,pdvEval,pdvTotal:u.pdvIds.length,
+      sosPts,planPts,extPts,popPts,popN,base,total,pctBase,estado,reasons,share,tot,cat,cells,planPct,pendCrit,vN,pN,nN,capN,fotosExt,tipos,lastDate});
+  }
+  const tb={sos:(a,b)=>(b.sosPts??-1)-(a.sosPts??-1),plan:(a,b)=>(b.planPts??-1)-(a.planPts??-1),pdv:(a,b)=>b.pdvEval-a.pdvEval,nombre:(a,b)=>a.name.localeCompare(b.name,'es')};
+  res.sort((a,b)=>(b.total-a.total)||(tb[CFG.desempate]||tb.nombre)(a,b)||a.name.localeCompare(b.name,'es'));
+  res.forEach((r,i)=>{r.pos=i+1;r.empate=(i>0&&res[i-1].total===r.total)||(i<res.length-1&&res[i+1].total===r.total);});
+
+  // 6) Agregados globales
+  const brand={S:0,Se:0,D:0,C:0},critAgg={};
+  CRITS.forEach(c=>critAgg[c.key]={ok:0,no:0,pend:0});
+  for(const r of res){
+    for(const k in brand) brand[k]+=r.tot[k];
+    for(const id in r.cells){const kk=id.split('|')[1];for(const s of ['ok','no','pend']) critAgg[kk][s]+=r.cells[id][s];}
+  }
+  const extCount={valida:0,pend:0,no:0,sin:0};
+  let pdvEvalN=0;
+  for(const e of ev.values()){extCount[e.ext.status]++;if(e.any) pdvEvalN++;}
+  const multi={sos:0,plan:0,ext:0};
+  for(const k of ['sos','plan','ext']) for(const key in hist[k]) if(hist[k][key]>1) multi[k]++;
+  return {res,ev,pdvs,pdvCount:pdvs.size,pdvEval:pdvEvalN,brand,critAgg,extCount,popTotal:sum(res.map(r=>r.popN)),
+    extReg:extCount.valida+extCount.pend,extValid:extCount.valida,subs:list.length,sosSinCaras,planVacios,multi,slot,hist};
+}
+
+function wkOf(d){
+  const t=new Date(String(d||'').slice(0,10)+'T00:00:00Z');if(isNaN(t)) return '';
+  const day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);
+  const y=t.getUTCFullYear(),f=new Date(Date.UTC(y,0,4));
+  const w=1+Math.round(((t-f)/86400000-3+((f.getUTCDay()+6)%7))/7);
+  return y+'-S'+String(w).padStart(2,'0');
+}
+function buildPhotos(recs,M){
+  const out=[];
+  for(const r of recs){
+    if(!/^https?:/i.test(r.archivo||'')) continue;
+    const n=norm(r.pregunta);
+    const isExt=n.includes('SUBA FOTO');
+    if(!isExt&&!n.includes('FOTO PLANOMETRIA')) continue;
+    const cat=isExt?'EXT':catOf(r.pregunta);
+    const vig=isExt?(M.slot.ext[r.pdvId]?.sub.key===r.subKey):(!!cat&&M.slot.plan[r.pdvId+'|'+cat]?.sub.key===r.subKey);
+    out.push({url:r.archivo,pdv:r.pdv,pdvId:r.pdvId,subKey:r.subKey,planKey:isExt?(M.slot.ext[r.pdvId]?.sub.key||null):(M.slot.plan[r.pdvId+'|'+cat]?.sub.key||null),user:r.user,userId:r.userId,regional:r.regional,ciudad:r.ciudad,date:r.date,
+      tipo:isExt?'Extravisibilidad':'Planometría',cadena:r.cadena,formato:r.formato,catKey:cat,cat:isExt?'Extravisibilidad':(CATLBL[cat]||'—'),vig,
+      week:wkOf(r.date),crit:isExt?null:(M.ev.get(r.pdvId)?.plan[cat]?.st||null),ext:isExt?(M.ev.get(r.pdvId)?.ext||null):null});
+  }
+  return out;
+}
+/* ==================== CORE-END ==================== */
+/* ---------- Configuración y validación ---------- */
+function fillCfgForm(){
+  $('cBase').value=CFG.baseline??'';$('cInc').value=CFG.incremento;$('cSOS').value=CFG.puntosSOS;$('cComp').value=CFG.compMode;
+  $('cPlan').value=CFG.puntosPlan;$('cwCOS').value=CFG.wCat.COS;$('cwANT').value=CFG.wCat.ANT;$('cwTRA').value=CFG.wCat.TRA;
+  $('cwLIN').value=CFG.wCrit.LIN;$('cwSEC').value=CFG.wCrit.SEC;$('cwPRE').value=CFG.wCrit.PRE;$('cwPOP').value=CFG.wCrit.POP;
+  $('cPOP').value=CFG.puntosPOP;$('cFotoPOP').checked=!!CFG.reqFotoPOP;
+  $('cExt').value=CFG.puntosExt;$('cMeta').value=CFG.metaExt??'';$('cFotoExt').checked=!!CFG.reqFotoExt;
+  $('cUmbral').value=CFG.umbral;$('cDesem').value=CFG.desempate;$('cPrueba').checked=!!CFG.excluirPrueba;
+}
+function leerCfgForm(){
+  const n=id=>{const v=$(id).value;return v===''?null:Number(v);};
+  CFG={baseline:n('cBase'),incremento:n('cInc')??0,puntosSOS:n('cSOS')??0,puntosPlan:n('cPlan')??0,puntosExt:n('cExt')??0,metaExt:n('cMeta'),
+    puntosPOP:n('cPOP')??0,reqFotoPOP:$('cFotoPOP').checked,reqFotoExt:$('cFotoExt').checked,compMode:$('cComp').value,
+    wCat:{COS:n('cwCOS')??1,ANT:n('cwANT')??1,TRA:n('cwTRA')??1},wCrit:{LIN:n('cwLIN')??1,SEC:n('cwSEC')??1,PRE:n('cwPRE')??1,POP:n('cwPOP')??1},
+    umbral:n('cUmbral')??100,desempate:$('cDesem').value,excluirPrueba:$('cPrueba').checked};
+}
+function renderValidacion(){
+  const M=S.model;
+  if(!M){$('valBox').innerHTML='<div class="note">Cargue una base para ver las validaciones.</div>';return;}
+  const subsN=new Set(S.recs.map(r=>r.subKey)).size;
+  const pruebaN=S.recs.filter(r=>/PRUEBA/i.test(r.user||'')).length;
+  const warns=[];
+  warns.push(`Competencia en Tratamiento: hay 4 preguntas «CARAS COMPETENCIA» con el mismo texto. Modo actual: ${CFG.compMode==='max'?'tomar el máximo':'sumar las 4'}. Confirme con el formulario.`);
+  if(CFG.baseline==null) warns.push('Falta la participación de referencia para validar el incremento de 2 % en SOS.');
+  if(CFG.metaExt==null) warns.push('Falta la meta de PDV con extravisibilidad para asignar puntos.');
+  if(M.sosSinCaras) warns.push(`${M.sosSinCaras} envíos de SOS no tienen caras (probablemente «¿desea actualizar?» = No). No se usan como captura válida.`);
+  if(M.planVacios) warns.push(`${M.planVacios} envíos de planometría no tienen criterios marcados; las categorías sin captura válida quedan como «Sin información».`);
+  if(M.multi.sos||M.multi.plan||M.multi.ext) warns.push(`Hay PDV con varias capturas (SOS: ${M.multi.sos}, planometría: ${M.multi.plan}, extravisibilidad: ${M.multi.ext} slots). Se usa la última captura válida.`);
+  const items=[['Filas en el archivo',S.total],['Filas descartadas (inactivas o borradas)',S.descartados],['Filas válidas',S.recs.length],['Envíos (sección por PDV, usuario y fecha/hora)',subsN],['PDV con registros',M.pdvCount],['Mercaderistas con registros (filtros actuales)',M.res.length],['Filas de usuarios de prueba',pruebaN+(CFG.excluirPrueba?' (excluidas)':' (incluidas)')]];
+  $('valBox').innerHTML=`<table style="max-width:720px"><tbody>${items.map(x=>`<tr><td>${esc(x[0])}</td><td class="num"><b>${esc(x[1])}</b></td></tr>`).join('')}</tbody></table>
+    <div style="margin-top:10px">${warns.map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join('')}</div>`;
+}
+
+
+const RANK_COLS=[{h:'Posición',t:'int',w:10},{h:'Mercaderista',t:'txt',w:34},{h:'Regional',t:'txt',w:12},{h:'Ciudad',t:'txt',w:22},{h:'PDV evaluados',t:'int',w:14},{h:'Puntaje SOS',t:'dec',w:13},{h:'Puntaje Planometría',t:'dec',w:17},{h:'Puntaje Extravisibilidad',t:'dec',w:22},{h:'Puntos adicionales POP',t:'int',w:20},{h:'Puntaje total',t:'dec',w:13},{h:'% Cumplimiento',t:'pct',w:14},{h:'Estado',t:'txt',w:13},{h:'Pendientes de validación',t:'txt',w:80}];
+const r2=x=>typeof x==='number'?Math.round(x*100)/100:x;
+const nz=x=>x==null?'—':r2(x);
+function rankRow(r,p){return [p,r.name,r.regional,r.ciudad,r.pdvEval,nz(r.sosPts),nz(r.planPts),nz(r.extPts),r.popPts,r2(r.total),r.pctBase,r.estado,r.reasons.join(' | ')];}
+
+/* ---------- Exportación: XLSX con tablas (sin dependencias) y CSV ---------- */
+const enc=new TextEncoder();
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipBlob(files){
+  const parts=[],central=[];let offset=0;
+  const d=new Date();
+  const dtime=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  const ddate=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){
+    const name=enc.encode(f.name),data=f.data,crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0,true);lh.setUint16(8,0,true);lh.setUint16(10,dtime,true);lh.setUint16(12,ddate,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),name,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0,true);ch.setUint16(10,0,true);ch.setUint16(12,dtime,true);ch.setUint16(14,ddate,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);ch.setUint16(30,0,true);ch.setUint16(32,0,true);
+    ch.setUint16(34,0,true);ch.setUint16(36,0,true);ch.setUint32(38,0,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),name);
+    offset+=30+name.length+data.length;
+  }
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(4,0,true);end.setUint16(6,0,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,cdSize,true);end.setUint32(16,offset,true);end.setUint16(20,0,true);
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const colL=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+const xesc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+const STY={txt:0,int:2,dec:3,pct:4};
+function cellX(ref,v,s){
+  if(v===null||v===undefined||v==='') return `<c r="${ref}" s="${s}"/>`;
+  if(typeof v==='number'&&isFinite(v)) return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+  if(typeof v==='boolean') v=v?'Sí':'No';
+  return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;
+}
+/* sheets: [{name, cols:[{h,t,w}], rows:[[...]]}] → cada hoja es una tabla de Excel con formato */
+function xlsxBlob(sheets){
+  const files=[],ct=[],wbSheets=[],wbRels=[];
+  const hdr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  sheets.forEach((sh,i)=>{
+    const n=i+1;
+    const name=(String(sh.name).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31))||('Hoja'+n);
+    wbSheets.push(`<sheet name="${xesc(name)}" sheetId="${n}" r:id="rId${n}"/>`);
+    wbRels.push(`<Relationship Id="rId${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${n}.xml"/>`);
+    const cols=sh.cols,lastRef=colL(cols.length-1)+(sh.rows.length+1);
+    const rowsX=[`<row r="1">${cols.map((c,j)=>cellX(colL(j)+'1',c.h,1)).join('')}</row>`];
+    sh.rows.forEach((r,ri)=>{const rn=ri+2;rowsX.push(`<row r="${rn}">${cols.map((c,j)=>cellX(colL(j)+rn,r[j],STY[c.t]??0)).join('')}</row>`);});
+    const sheetXml=`${hdr}<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols.map((c,j)=>`<col min="${j+1}" max="${j+1}" width="${c.w||14}" customWidth="1"/>`).join('')}</cols><sheetData>${rowsX.join('')}</sheetData><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape"/><tableParts count="1"><tablePart r:id="rId1"/></tableParts></worksheet>`;
+    const tableXml=`${hdr}<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="${n}" name="Tabla${n}" displayName="Tabla${n}" ref="A1:${lastRef}" totalsRowShown="0"><autoFilter ref="A1:${lastRef}"/><tableColumns count="${cols.length}">${cols.map((c,j)=>`<tableColumn id="${j+1}" name="${xesc(c.h)}"/>`).join('')}</tableColumns><tableStyleInfo name="TableStyleMedium2" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>`;
+    const relXml=`${hdr}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table${n}.xml"/></Relationships>`;
+    files.push({name:`xl/worksheets/sheet${n}.xml`,data:enc.encode(sheetXml)});
+    files.push({name:`xl/worksheets/_rels/sheet${n}.xml.rels`,data:enc.encode(relXml)});
+    files.push({name:`xl/tables/table${n}.xml`,data:enc.encode(tableXml)});
+    ct.push(`<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+    ct.push(`<Override PartName="/xl/tables/table${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>`);
+  });
+  const ns=sheets.length+1;
+  wbRels.push(`<Relationship Id="rId${ns}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`);
+  const styles=`${hdr}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0%"/><numFmt numFmtId="165" formatCode="0.0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF002060"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const wb=`${hdr}<workbook ${NS}><sheets>${wbSheets.join('')}</sheets></workbook>`;
+  const wbr=`${hdr}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wbRels.join('')}</Relationships>`;
+  const types=`${hdr}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ct.join('')}</Types>`;
+  const rels=`${hdr}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  files.unshift({name:'[Content_Types].xml',data:enc.encode(types)},{name:'_rels/.rels',data:enc.encode(rels)},{name:'xl/workbook.xml',data:enc.encode(wb)},{name:'xl/_rels/workbook.xml.rels',data:enc.encode(wbr)},{name:'xl/styles.xml',data:enc.encode(styles)});
+  return zipBlob(files);
+}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+function needModel(){if(!S.model||!S.model.res.length){toast('Primero cargue una base con datos.');return false;}return true;}
+
+const RANK_ROWS=()=>S.model.res.map((r,i)=>rankRow(r,r.pos??i+1));
+function expRanking(){
+  if(!needModel()) return;
+  download(xlsxBlob([{name:'Ranking',cols:RANK_COLS,rows:RANK_ROWS()}]),'Ranking_Incentivo_TT.xlsx');
+}
+function expConsolidado(){
+  if(!needModel()) return;
+  const M=S.model;
+  const cols=[{h:'Posición',t:'int',w:10},{h:'Mercaderista',t:'txt',w:34},{h:'Regional',t:'txt',w:12},{h:'Ciudad',t:'txt',w:22},{h:'PDV evaluados',t:'int',w:14},{h:'PDV asignados',t:'int',w:14},
+    {h:'Caras Savital',t:'int',w:13},{h:'Caras Sedal',t:'int',w:13},{h:'Caras Dove',t:'int',w:13},{h:'Caras Competencia',t:'int',w:17},{h:'Total caras',t:'int',w:13},{h:'Participación BPC',t:'pct',w:17},
+    {h:'Puntaje SOS',t:'dec',w:13},{h:'Planometría % cumplimiento',t:'pct',w:24},{h:'Criterios sin información',t:'int',w:22},{h:'Puntaje Planometría',t:'dec',w:17},
+    {h:'Extravisibilidad válidas',t:'int',w:22},{h:'Puntaje Extravisibilidad',t:'dec',w:22},{h:'Puntos adicionales POP',t:'int',w:20},{h:'Puntaje total',t:'dec',w:13},{h:'% Cumplimiento',t:'pct',w:14},{h:'Estado',t:'txt',w:13},{h:'Pendientes de validación',t:'txt',w:80}];
+  const rows=M.res.map((r,i)=>{const t=r.tot,tt=t.S+t.Se+t.D+t.C;return [r.pos??i+1,r.name,r.regional,r.ciudad,r.pdvEval,r.pdvTotal,t.S,t.Se,t.D,t.C,tt,tt?(t.S+t.Se+t.D)/tt:'Sin caras',nz(r.sosPts),r.planPct??'Pendiente',r.pendCrit,nz(r.planPts),r.vN,nz(r.extPts),r.popPts,r2(r.total),r.pctBase,r.estado,r.reasons.join(' | ')];});
+  download(xlsxBlob([{name:'Consolidado',cols,rows}]),'Consolidado_Resultados_Incentivo_TT.xlsx');
+}
+function expDetalle(){
+  if(!needModel()) return;
+  const M=S.model;
+  const sosRows=[],plRows=[],exRows=[];
+  const sosCols=[{h:'Mercaderista',t:'txt',w:34},{h:'ID PDV',t:'txt',w:12},{h:'PDV',t:'txt',w:34},{h:'Ciudad',t:'txt',w:20},{h:'Categoría',t:'txt',w:24},{h:'Savital',t:'int',w:11},{h:'Sedal',t:'int',w:11},{h:'Dove',t:'int',w:11},{h:'Competencia',t:'int',w:13},{h:'Total caras',t:'int',w:12},{h:'% BPC',t:'pct',w:12},{h:'Fecha captura',t:'txt',w:14},{h:'Estado',t:'txt',w:18}];
+  const plCols=[{h:'Mercaderista',t:'txt',w:34},{h:'ID PDV',t:'txt',w:12},{h:'PDV',t:'txt',w:34},{h:'Categoría',t:'txt',w:24},{h:'Criterio',t:'txt',w:26},{h:'Resultado',t:'txt',w:18},{h:'Fecha captura',t:'txt',w:14},{h:'Fotos',t:'int',w:10}];
+  const exCols=[{h:'Mercaderista',t:'txt',w:34},{h:'ID PDV',t:'txt',w:12},{h:'PDV',t:'txt',w:34},{h:'Ciudad',t:'txt',w:20},{h:'Estado',t:'txt',w:24},{h:'Tipo de extravisibilidad',t:'txt',w:24},{h:'Fotos',t:'int',w:10},{h:'Fecha captura',t:'txt',w:14}];
+  const lab={ok:'Cumplido',no:'No cumplido',pend:'Sin información'};
+  for(const r of M.res) for(const pid of r.pdvIds){
+    const e=M.ev.get(pid);
+    for(const c of CATS){
+      const x=e.sos[c.key];
+      if(!x) sosRows.push([r.name,pid,e.m.name,e.m.ciudad,c.label,'Sin captura','','','','','','','No cumple']);
+      else if(x.incompleto) sosRows.push([r.name,pid,e.m.name,e.m.ciudad,c.label,'','','','','','','',x.date,'Pendiente: captura incompleta']);
+      else {const bb=x.S+x.Se+x.D,t2=bb+x.C;sosRows.push([r.name,pid,e.m.name,e.m.ciudad,c.label,x.S,x.Se,x.D,x.C,t2,t2?bb/t2:'Sin caras',x.date,'Capturado']);}
+      const p=e.plan[c.key];
+      for(const cr of CRITS) plRows.push([r.name,pid,e.m.name,c.label,cr.label,lab[p.st[cr.key]],p.date||'',p.fotos]);
+    }
+    const x=e.ext;
+    const est=x.status==='valida'?'Válida':x.status==='no'?'No implementada':x.status==='pend'?'Pendiente de validación':'Sin captura';
+    exRows.push([r.name,pid,e.m.name,e.m.ciudad,est,x.tipo||'',x.fotos,x.date||'']);
+  }
+  download(xlsxBlob([{name:'SOS_detalle',cols:sosCols,rows:sosRows},{name:'Planometria_detalle',cols:plCols,rows:plRows},{name:'Extravisibilidad_detalle',cols:exCols,rows:exRows}]),'Detalle_por_Indicador_Incentivo_TT.xlsx');
+}
+function expPDV(){
+  if(!needModel()) return;
+  const M=S.model;
+  const cols=[{h:'ID PDV',t:'txt',w:12},{h:'PDV',t:'txt',w:34},{h:'Mercaderista',t:'txt',w:34},{h:'Regional',t:'txt',w:12},{h:'Ciudad',t:'txt',w:20},{h:'Canal',t:'txt',w:18},{h:'Sub Canal',t:'txt',w:18},{h:'Cadena',t:'txt',w:14},{h:'Formato',t:'txt',w:22},{h:'Última captura',t:'txt',w:14},{h:'Categorías SOS con captura',t:'int',w:24},{h:'Criterios planometría cumplidos',t:'int',w:28},{h:'Criterios planometría evaluados',t:'int',w:28},{h:'POP válidas',t:'int',w:12},{h:'Extravisibilidad',t:'txt',w:24}];
+  const rows=[];
+  for(const r of M.res) for(const pid of r.pdvIds){
+    const e=M.ev.get(pid),m=e.m;
+    const sosCats=CATS.filter(c=>e.sos[c.key]&&!e.sos[c.key].incompleto).length;
+    let ok=0,ev2=0;
+    for(const c of CATS) for(const cr of CRITS){const s=e.plan[c.key].st[cr.key];if(s!=='pend'){ev2++;if(s==='ok')ok++;}}
+    const pop=Object.values(e.pop).filter(Boolean).length;
+    const est={valida:'Válida',no:'No implementada',pend:'Pendiente de validación',sin:'Sin captura'}[e.ext.status];
+    rows.push([pid,m.name,r.name,m.regional,m.ciudad,m.canal,m.subcanal,m.cadena,m.formato,e.last?e.last.slice(0,10):'',sosCats,ok,ev2,pop,est]);
+  }
+  download(xlsxBlob([{name:'PDV_evaluados',cols,rows}]),'Base_PDV_Evaluados_Incentivo_TT.xlsx');
+}
+function csvDownload(cols,rows,name){
+  const q=v=>{let s=typeof v==='number'?String(Math.round(v*100)/100).replace('.',','):String(v??'');return /[";\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;};
+  const body=rows.map(r=>r.map((v,i)=>cols[i].t==='pct'&&typeof v==='number'?v*100:v).map(q).join(';'));
+  const txt='﻿'+[cols.map(c=>q(c.h)).join(';'),...body].join('\r\n');
+  download(new Blob([txt],{type:'text/csv;charset=utf-8'}),name);
+}
+function expCSV(){if(!needModel())return;csvDownload(RANK_COLS,RANK_ROWS(),'Resultados_Incentivo_TT.csv');}
+
+
+/* ==================== INTERFAZ ==================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=1)=>x==null||isNaN(x)?'—':Number(x).toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d});
+const porc=(x,d=1)=>x==null||isNaN(x)?'—':fmt(x*100,d)+' %';
+const pcn=x=>x==null||isNaN(x)?null:Math.round(x*1000)/10;
+const ptsTxt=v=>v==null?'<span class="tag t-pen">Pendiente</span>':fmt(v,1);
+const pcCls=x=>x==null?'':x>=1?'pc-hi':x>=0.6?'pc-mid':'pc-lo';
+const barPct=x=>`<span class="bar-p"><i style="width:${Math.max(0,Math.min(100,(x||0)*100))}%"></i></span><span class="${pcCls(x)}">${porc(x)}</span>`;
+const estadoTag=e=>e==='Cumple'?'<span class="tag t-ok">Cumple</span>':e==='No cumple'?'<span class="tag t-no">No cumple</span>':'<span class="tag t-pen">Pendiente</span>';
+const CHART_OK=()=>typeof Chart!=='undefined';
+const DEFAULT_FILTERS=()=>({sup:new Set(),user:new Set(),reg:new Set(),ciu:new Set(),fmt:new Set(),cad:new Set(),can:new Set(),sub:new Set(),pdv:new Set(),desde:'',hasta:'',est:'',ind:'total'});
+const S={recs:[],fr:[],descartados:0,total:0,model:null,photos:[],names:{},pdvNames:{},baseName:'',opts:{},f:DEFAULT_FILTERS(),ch:{},sort:{k:'pos',d:1},q:'',msOpen:null};
+const GRIDS={};
+let VIEW={grid:null,gi:0,list:[],i:0};
+const C_SOS='#002060',C_PLAN='#71A0FF',C_EXT='#1646A0',C_OK='#16A36A',C_NO='#D94A4A',C_PEN='#E8A317',C_GRIS='#8993A4';
+const MSF=[
+  {k:'sup',l:'Supervisor',v:r=>r.sup},
+  {k:'user',l:'Mercaderista',v:r=>r.userId,t:r=>r.user},
+  {k:'reg',l:'Regional',v:r=>r.regional},
+  {k:'ciu',l:'Ciudad',v:r=>r.ciudad},
+  {k:'fmt',l:'Formato',v:r=>r.formato},
+  {k:'cad',l:'Cadena',v:r=>r.cadena},
+  {k:'can',l:'Canal',v:r=>r.canal},
+  {k:'sub',l:'Sub canal',v:r=>r.subcanal},
+  {k:'pdv',l:'PDV',v:r=>r.pdvId,t:r=>r.pdv}
+];
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3800);}
+function getBases(){try{return JSON.parse(localStorage.getItem('inc_tt_bases')||'[]');}catch(e){return [];}}
+function saveBase(name,text){
+  let list=getBases().filter(b=>b.name!==name);
+  list.unshift({name,savedAt:new Date().toISOString(),csv:text});
+  list=list.slice(0,3);
+  while(list.length){
+    try{localStorage.setItem('inc_tt_bases',JSON.stringify(list));break;}
+    catch(e){if(list.length===1){toast('La base es demasiado grande para guardarla en el navegador; se usará solo en esta sesión.');break;}list.pop();}
+  }
+  renderBaseSel();
+}
+function renderBaseSel(){
+  const b=getBases();
+  $('baseSel').innerHTML=b.length?b.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}</option>`).join(''):'<option value="">(sin bases guardadas)</option>';
+}
+function imgFail(img){const d=document.createElement('div');d.className='nofoto';d.textContent='Foto no disponible (enlace vencido o sin acceso)';img.replaceWith(d);}
+function closeMenus(){$('expMenu').hidden=true;closeMS();}
+
+/* ---------- Filtros globales: selección múltiple con buscador ---------- */
+const inS=(set,v)=>!set||!set.size||set.has(v);
+function filterAll(){
+  const F=S.f;
+  return S.recs.filter(r=>inS(F.sup,r.sup)&&inS(F.user,r.userId)&&inS(F.reg,r.regional)&&inS(F.ciu,r.ciudad)&&inS(F.fmt,r.formato)
+    &&inS(F.cad,r.cadena)&&inS(F.can,r.canal)&&inS(F.sub,r.subcanal)&&inS(F.pdv,r.pdvId)
+    &&(!F.desde||r.date>=F.desde)&&(!F.hasta||r.date<=F.hasta)&&!(CFG.excluirPrueba&&/PRUEBA/i.test(r.user||'')));
+}
+function filterExcept(skip){
+  const F=S.f;
+  return S.recs.filter(r=>MSF.every(m=>m.k===skip||inS(F[m.k],m.v(r)))&&(!F.desde||r.date>=F.desde)&&(!F.hasta||r.date<=F.hasta)&&!(CFG.excluirPrueba&&/PRUEBA/i.test(r.user||'')));
+}
+// Cada filtro muestra solo lo compatible con los demás; si una selección deja de existir, se quita
+function pruneF(){
+  for(let pass=0;pass<4;pass++){
+    buildOpts();
+    let changed=false;
+    for(const m of MSF){
+      const ok=new Set((S.opts[m.k]||[]).map(x=>x[0]));
+      for(const v of [...S.f[m.k]]) if(!ok.has(v)){S.f[m.k].delete(v);changed=true;}
+    }
+    if(!changed) break;
+  }
+}
+function buildOpts(){
+  for(const m of MSF){
+    const mp=new Map();
+    filterExcept(m.k).forEach(r=>{const v=m.v(r);if(v&&!mp.has(v)) mp.set(v,m.t?m.t(r):v);});
+    S.opts[m.k]=[...mp.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'es'));
+  }
+}
+function renderFilterBar(){
+  $('msBar').innerHTML=MSF.map(m=>{
+    const n=S.f[m.k].size,has=(S.opts[m.k]||[]).length>0;
+    return `<button class="msb${n?' on':''}" data-ms="${m.k}" ${has?'':'disabled'} title="${has?'':'La base no incluye este dato'}">${m.l}${n?` <span class="cnt">${n}</span>`:''}${has?'':' · sin dato'}</button>`;
+  }).join('');
+  $('fEst').value=S.f.est;$('fInd').value=S.f.ind;$('fDesde').value=S.f.desde;$('fHas').value=S.f.hasta;
+  const act=[];
+  for(const m of MSF){const n=S.f[m.k].size;if(n){const vals=[...S.f[m.k]].map(v=>{const o=(S.opts[m.k]||[]).find(x=>x[0]===v);return o?o[1]:v;});act.push(`${m.l}: ${vals.length>2?vals.length+' seleccionadas':vals.join(', ')}`);}}
+  if(S.f.est)act.push('Estado: '+S.f.est);if(S.f.desde)act.push('Desde '+S.f.desde);if(S.f.hasta)act.push('Hasta '+S.f.hasta);
+  $('fAct').innerHTML=act.map(a=>`<span class="chip-act">${esc(a)}</span>`).join('');
+  $('fSum').innerHTML=S.recs.length?`<b>${S.fr.length}</b> registros de ${S.recs.length} con la selección actual`:'';
+}
+function openMS(k,btn){
+  if(S.msOpen===k){closeMS();return;}
+  S.msOpen=k;
+  const m=MSF.find(x=>x.k===k),r=btn.getBoundingClientRect(),p=$('msPop');
+  p.hidden=false;
+  p.style.left=Math.max(8,Math.min(r.left,innerWidth-340))+'px';
+  p.style.top=Math.min(r.bottom+6,innerHeight-120)+'px';
+  $('msTitle').textContent=m.l;$('msQ').value='';drawMS();$('msQ').focus();
+}
+function closeMS(){S.msOpen=null;$('msPop').hidden=true;}
+function drawMS(){
+  const k=S.msOpen;if(!k) return;
+  const q=($('msQ').value||'').toLowerCase();
+  const all=S.opts[k]||[],sel=S.f[k];
+  const list=all.filter(([v,t])=>!q||String(t).toLowerCase().includes(q));
+  $('msCount').textContent=`${sel.size} de ${all.length} seleccionadas`;
+  $('msList').innerHTML=list.map(([v,t])=>`<label class="mso"><input type="checkbox" value="${esc(v)}" ${sel.has(v)?'checked':''}><span>${esc(t)}</span></label>`).join('')||'<div class="nodata">Sin coincidencias</div>';
+}
+function afterFilter(){recompute();renderFilterBar();if(S.msOpen)drawMS();}
+function recompute(){
+  pruneF();
+  S.fr=S.recs.length?filterAll():[];
+  S.model=S.fr.length?buildModel(S.fr):null;
+  S.photos=S.model?buildPhotos(S.fr,S.model):[];
+  renderAll();
+}
+function resF(){const M=S.model;if(!M) return [];return M.res.filter(r=>!S.f.est||r.estado===S.f.est);}
+function uInfo(r){
+  const M=S.model,c={sup:{},fmt:{},cad:{}};
+  for(const pid of r.pdvIds){const m=M.pdvs.get(pid);if(!m) continue;
+    if(m.sup)c.sup[m.sup]=(c.sup[m.sup]||0)+1;if(m.formato)c.fmt[m.formato]=(c.fmt[m.formato]||0)+1;if(m.cadena)c.cad[m.cadena]=(c.cad[m.cadena]||0)+1;}
+  return {sup:topKey(c.sup)||'Sin dato',fmt:topKey(c.fmt)||'—',cad:topKey(c.cad)||'—'};
+}
+function indAvg(R){
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  return {
+    sos:avg(R.filter(r=>r.sosPts!=null).map(r=>r.sosPts/CFG.puntosSOS)),
+    plan:avg(R.filter(r=>r.planPct!=null).map(r=>r.planPct)),
+    ext:avg(R.filter(r=>r.extPts!=null).map(r=>r.extPts/CFG.puntosExt))
+  };
+}
+// Agregado por grupo a nivel PDV: avance SOS (captura completa), planometría (criterios cumplidos) y extravisibilidad (válidas)
+function groupAgg(keyFn){
+  const g=new Map();
+  for(const e of S.model.ev.values()){
+    const k=keyFn(e);if(!k) continue;
+    if(!g.has(k)) g.set(k,{k,n:0,sd:0,st:0,pk:0,pt:0,ex:0,et:0});
+    const o=g.get(k);o.n++;
+    for(const c of CATS){
+      o.st++;const x=e.sos[c.key];if(x&&!x.incompleto) o.sd++;
+      const p=e.plan[c.key];
+      for(const cr of CRITS){const s=p.st[cr.key];if(s!=='pend'){o.pt++;if(s==='ok') o.pk++;}}
+    }
+    if(e.ext.status!=='sin'){o.et++;if(e.ext.status==='valida') o.ex++;}
+  }
+  return [...g.values()].map(o=>{
+    const sos=o.st?o.sd/o.st:null,plan=o.pt?o.pk/o.pt:null,ext=o.et?o.ex/o.et:null;
+    const v=[sos,plan,ext].filter(x=>x!=null);
+    return {k:o.k,n:o.n,sos,plan,ext,idx:v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  });
+}
+function destroyCharts(){Object.values(S.ch).forEach(c=>{try{c.destroy();}catch(e){}});S.ch={};}
+function cbox(id,title,h,note){return `<div class="cbox"><h4>${esc(title)}</h4><div class="cw" id="${id}" style="height:${h||280}px"></div>${note?`<div class="cnote">${esc(note)}</div>`:''}</div>`;}
+function chart(id,cfg,has,h){
+  const w=$(id);if(!w) return;
+  if(S.ch[id]){try{S.ch[id].destroy();}catch(e){}delete S.ch[id];}
+  if(h) w.style.height=h+'px';
+  if(!CHART_OK()){w.innerHTML='<div class="nodata">Gráfico no disponible: Chart.js no cargó.</div>';return;}
+  if(!has){w.innerHTML='<div class="nodata">Sin datos con la selección actual.</div>';return;}
+  w.innerHTML='<canvas></canvas>';
+  S.ch[id]=new Chart(w.querySelector('canvas'),cfg);
+}
+const BASE_OPTS=(horizontal,pct)=>({
+  responsive:true,maintainAspectRatio:false,animation:{duration:350},
+  interaction:{mode:'index',intersect:false},
+  plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,font:{size:11}}},
+    tooltip:{callbacks:{label:c=>{const v=c.parsed[horizontal?'x':'y'];return `${c.dataset.label}: ${v==null?'—':fmt(v,1)}${pct?' %':''}`;}}}},
+  scales:{
+    [horizontal?'x':'y']:{beginAtZero:true,grid:{color:'#EEF1F6'},ticks:{font:{size:11},callback:v=>pct?v+' %':v}},
+    [horizontal?'y':'x']:{grid:{display:false},ticks:{font:{size:11},autoSkip:false}}
+  }
+});
+function gbar(id,title,labels,series,opt){
+  opt=opt||{};const horiz=!!opt.horizontal;
+  const h=opt.h||(horiz?Math.max(260,labels.length*30+70):280);
+  const has=labels.length>0&&series.some(s=>s.d.some(v=>v!=null));
+  const html=cbox(id,title,h,opt.note);
+  return {html,run:()=>chart(id,{type:'bar',data:{labels,datasets:series.map(s=>({label:s.l,data:s.d,backgroundColor:s.c,borderRadius:3,maxBarThickness:opt.thick||26}))},options:BASE_OPTS(horiz,!!opt.pct)},has,h)};
+}
+function gdonut(id,title,labels,data,colors,note){
+  const has=data.some(v=>v>0);
+  return {html:cbox(id,title,260,note),run:()=>chart(id,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:11}}}}}},has,260)};
+}
+function kpi(v,l,d,s,cls){return `<div class="kpi ${cls||''}"><div class="v">${v}</div><div class="l">${esc(l)}</div><div class="d">${esc(d)}</div>${s?`<div class="s">${esc(s)}</div>`:''}</div>`;}
+function emptyPanel(id){$(id).innerHTML=`<div class="card nodata" style="margin-top:14px">${S.recs.length?'No hay registros con la selección actual. Ajuste los filtros.':'Cargue un archivo CSV del formulario INCENTIVO TT 2026 para ver resultados.'}</div>`;}
+
+/* ---------- RANKING ---------- */
+const RK_COLS=[['pos','Posición'],['name','Mercaderista'],['sup','Supervisor'],['regional','Regional'],['ciudad','Ciudad'],['fmt','Formato'],['cad','Cadena'],['pdvEval','PDV evaluados'],['sosPts','SOS'],['planPts','Planometría'],['extPts','Extravisibilidad'],['popPts','Adicional POP'],['total','Puntaje total'],['pctBase','% cumplimiento'],['estado','Estado'],['reasons','Motivos pendientes']];
+function renderRank(){
+  const M=S.model;if(!M){emptyPanel('rank');return;}
+  const R=resF();
+  const PP=pdvPoints(R);
+  const qn=norm(S.q||'');
+  const L=PP.list.filter(m=>!qn||norm(m.name).includes(qn));
+  const podio=L.slice(0,3).map((m,i)=>`<div class="pod p${i+1}"><div class="pos">Puesto ${i+1}</div><div class="nm">${esc(m.name)}</div><div class="sp">${esc(m.sup||'Sin dato')} · ${m.n} PDV</div><div class="pt">${fmt(m.sum,1)} pts</div><div class="pc">Suma de puntos por PDV</div></div>`).join('');
+  const body=L.map((m,i)=>{
+    const ref=R.find(r=>r.name===m.name);
+    const uid=ref?` data-uid="${esc(ref.id)}" title="Ver detalle del mercaderista"`:'';
+    const cls=i<3?` class="rk${i+1}"`:'';
+    const medal=i<3?['🥇','🥈','🥉'][i]+' ':'';
+    return `<tr${cls}${uid}><td>${medal}<b>${i+1}</b></td><td>${esc(m.name)}</td><td>${esc(m.sup||'Sin dato')}</td><td class="num">${m.n}</td><td class="num">${fmt(m.sos,1)}</td><td class="num">${fmt(m.ejec,1)}</td><td class="num">${fmt(m.ext,1)}</td><td class="num">+${fmt(m.pop,0)}</td><td class="num"><b>${fmt(m.sum,1)}</b></td><td class="num">${fmt(m.n?m.sum/m.n:0,1)}</td></tr>`;
+  }).join('');
+  $('rank').innerHTML=`
+    ${PP.html}
+    <div class="podium">${podio||'<div class="nodata">Sin mercaderistas con la selección actual.</div>'}</div>
+    <div class="card" style="padding:12px 14px">
+      <div class="tools"><input type="text" id="rkQ" placeholder="Buscar mercaderista…" value="${esc(S.q)}"><span class="cntreg">${L.length} mercaderistas · puntos sumados por sus PDV</span></div>
+      <div class="tw"><table><thead><tr><th>Pos.</th><th>Mercaderista</th><th>Supervisor</th><th class="num">PDV</th><th class="num">SOS (40)</th><th class="num">Ejecución (30)</th><th class="num">Extravisibilidades (30 c/u)</th><th class="num">POP (1 c/u)</th><th class="num">Total sumado</th><th class="num">Promedio por PDV</th></tr></thead><tbody>${body||'<tr><td colspan="10" class="nodata">Sin resultados</td></tr>'}</tbody></table></div>
+    </div>`;
+  $('rkQ').addEventListener('input',e=>{S.q=e.target.value;renderRank();$('rkQ').focus();$('rkQ').setSelectionRange(S.q.length,S.q.length);});
+}
+
+/* ---------- Detalle del mercaderista (modal) ---------- */
+function openDet(uid){
+  const M=S.model;const r=M.res.find(x=>x.id===uid);if(!r) return;
+  const u=uInfo(r);
+  const PP=pdvPoints([r]);
+  const m=PP.list[0]||{n:0,sum:0,sos:0,ejec:0,ext:0,pop:0,items:[]};
+  const avg=m.n?m.sum/m.n:0;
+  const desc=r.pdvIds.filter(pid=>descSet().has(pid)).length;
+  const estado=avg>=CFG.umbral?'Cumple':'No cumple';
+  $('detTitle').textContent=`Detalle · ${r.name}`;
+  const pdvRows=r.pdvIds.map(pid=>{const e=M.ev.get(pid);if(!e) return '';
+    const sosOk=CATS.filter(c=>e.sos[c.key]&&!e.sos[c.key].incompleto).length;
+    const plOk=CATS.reduce((a,c)=>a+CRITS.filter(cr=>e.plan[c.key].st[cr.key]==='ok').length,0);
+    const plEv=CATS.reduce((a,c)=>a+CRITS.filter(cr=>e.plan[c.key].st[cr.key]!=='pend').length,0);
+    const es=e.ext.status==='valida'?'<span class="tag t-ok">Válida</span>':e.ext.status==='no'?'<span class="tag t-no">No implementada</span>':e.ext.status==='pend'?'<span class="tag t-pen">Por validar</span>':'<span class="tag t-gri">Sin captura</span>';
+    return `<tr><td>${esc(e.m.name)}${descTag(pid)}</td><td>${esc(e.m.ciudad)}</td><td>${esc(e.m.cadena||'—')}</td><td>${esc(e.m.formato||'—')}</td><td class="num">${sosOk}/3</td><td class="num">${plOk}/${plEv||0}</td><td>${es}</td><td>${esc(e.last||'—')}</td></tr>`;}).join('');
+  const photos=S.photos.filter(p=>p.userId===uid).sort((a,b)=>String(a.pdv).localeCompare(String(b.pdv),'es')||String(b.date).localeCompare(String(a.date)));
+  GRIDS['det']=photos;
+  const thumbs=photos.slice(0,24).map((p,i)=>`<img loading="lazy" src="${esc(p.url)}" alt="Foto" title="${esc(p.pdv)} · ${esc(p.cat)}" onerror="this.style.display='none'" onclick="openRep('det',${i})">`).join('');
+  $('detBody').innerHTML=`
+    <div class="det-k">
+      <div class="b"><div class="l">Supervisor</div><div class="v" style="font-size:14px">${esc(u.sup)}</div></div>
+      <div class="b"><div class="l">Regional · Ciudad</div><div class="v" style="font-size:14px">${esc(r.regional)} · ${esc(r.ciudad)}</div></div>
+      <div class="b"><div class="l">PDV asignados / evaluados</div><div class="v">${r.pdvTotal} / ${r.pdvEval}</div></div>
+      <div class="b"><div class="l">Puntos sumados por PDV</div><div class="v">${fmt(m.sum,1)}</div></div>
+      <div class="b"><div class="l">Promedio por PDV</div><div class="v">${fmt(avg,1)}</div></div>
+      <div class="b"><div class="l">Estado</div><div class="v" style="font-size:14px"><span class="tag ${estado==='Cumple'?'t-ok':'t-no'}">${estado}</span></div></div>
+    </div>
+    <div class="grid g3" style="grid-template-columns:repeat(4,minmax(120px,1fr))">
+      <div class="kpi"><div class="l">SOS</div><div class="v">${fmt(m.sos,1)}</div><div class="d">40 por PDV con vs</div></div>
+      <div class="kpi k2"><div class="l">Ejecución</div><div class="v">${fmt(m.ejec,1)}</div><div class="d">30 por PDV con 9 validaciones</div></div>
+      <div class="kpi"><div class="l">Extravisibilidades</div><div class="v">${fmt(m.ext,1)}</div><div class="d">30 por cada válida</div></div>
+      <div class="kpi k2"><div class="l">Adicional POP</div><div class="v">+${fmt(m.pop,0)}</div><div class="d">1 por ejecución válida</div></div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:12px 14px"><h3>Reglas de cálculo</h3><ul style="margin:0;padding-left:18px;line-height:1.7"><li>Cada PDV se evalúa por separado y luego se suman sus puntos.</li><li>SOS: CAPILARES y TRATAMIENTO deben crecer al menos ${CFG.incremento} pp entre la primera y la última captura.</li><li>PDV sin variación calculable en SOS: ${desc}. Su SOS no suma; Ejecución, POP y Extravisibilidad sí suman.</li></ul></div>
+    <div class="tw" style="margin-top:12px"><table><thead><tr><th>PDV</th><th>Ciudad</th><th>Cadena</th><th>Formato</th><th class="num">SOS completo</th><th class="num">Criterios ✔</th><th>Extravisibilidad</th><th>Última captura</th></tr></thead><tbody>${pdvRows}</tbody></table></div>
+    <div class="sec" style="margin-top:16px">Evidencias fotográficas <span>${photos.length} fotos vigentes · clic para ampliar</span></div>
+    ${photos.length?`<div class="thumbs">${thumbs}</div>`:'<div class="nodata">Sin fotos vigentes para este mercaderista con la selección actual.</div>'}`;
+  $('detModal').hidden=false;
+}
+
+/* ---------- Catálogos fotográficos ---------- */
+const TIPO_LBL={COS:'COSMÉTICOS',ANT:'ANTICASPA',TRA:'TRATAMIENTO',EXT:'EXTRAVISIBILIDAD'};
+const CRIT_SHORT={LIN:'Lineamiento',SEC:'Secuencias',PRE:'Precios',POP:'Ejecución POP'};
+const EXT_LBL={valida:'Válida',pend:'Pendiente de validación',no:'No implementada',sin:'Sin captura'};
+const ckIcon=st=>st==='ok'?'<span class="ok">✔</span>':st==='no'?'<span class="no">✖</span>':'<span class="pend">—</span>';
+function repCard(x,grid,i){
+  let extra='';
+  if(x.crit) extra=`<ul class="crit">${CRITS.map(c=>`<li>${ckIcon(x.crit[c.key])} ${CRIT_SHORT[c.key]}</li>`).join('')}</ul>`;
+  if(x.ext) extra=`<div class="cc-st cc-meta"><span>Tipo: ${esc(x.ext.tipo||'—')}</span><span>${esc(EXT_LBL[x.ext.status]||'')}</span></div>`;
+  const tag=x.catKey==='EXT'?'EXTRAVISIBILIDAD':(TIPO_LBL[x.catKey]||'');
+  return `<div class="cc" onclick="openRep('${grid}',${i})"><div class="cc-img"><img loading="lazy" src="${esc(x.url)}" alt="Foto" onerror="imgFail(this)"><span class="cc-tag">${esc(tag)}</span></div>`+
+    `<div class="cc-body"><div class="cc-pdv">${esc(x.pdv)}</div><div class="cc-meta"><span>${esc(x.user)}</span><span>${esc(x.date)}</span></div>`+
+    `<div class="cc-meta"><span>${esc(x.ciudad)}</span><span>${esc(x.week)}</span></div>${extra}</div></div>`;
+}
+function catalog(grid,items,secs,titleOf){
+  const flat=[];let html='';
+  for(const c of secs){
+    const its=items.filter(x=>x.catKey===c);if(!its.length) continue;
+    html+=`<div class="sec">${esc(titleOf(c))}<span>${its.length} fotos · última captura por PDV</span></div><div class="rgrid">`+its.map(x=>{flat.push(x);return repCard(x,grid,flat.length-1);}).join('')+'</div>';
+  }
+  GRIDS[grid]=flat;
+  return html||'<div class="nodata card">Sin fotografías vigentes con la selección actual.</div>';
+}
+function groupsOf(grid){
+  const all=GRIDS[grid]||[],keys=[],map=new Map();
+  all.forEach(x=>{const k=x.pdvId+'|'+x.week;if(!map.has(k)){map.set(k,[]);keys.push(k);}map.get(k).push(x);});
+  return {keys,map};
+}
+function openRep(grid,i){
+  const all=GRIDS[grid]||[],x=all[i];if(!x) return;
+  const g=groupsOf(grid),key=x.pdvId+'|'+x.week;
+  const list=g.map.get(key)||[x];
+  VIEW={grid,gi:g.keys.indexOf(key),list,i:Math.max(0,list.indexOf(x))};
+  showV();$('viewer').hidden=false;
+}
+function showV(){
+  const p=VIEW.list[VIEW.i];if(!p) return;
+  const img=$('vImg');$('vErr').hidden=true;img.style.display='';
+  img.onerror=()=>{img.style.display='none';$('vErr').hidden=false;};
+  img.src=p.url;
+  $('vCount').textContent=`${VIEW.i+1} de ${VIEW.list.length} · mismo PDV y semana`;
+  $('vCap').innerHTML=`<h4>${esc(p.pdv)}</h4><div class="vm"><b>${esc(p.cat)}</b><br>Mercaderista: <b>${esc(p.user)}</b><br>Fecha: <b>${esc(p.date)}</b> · ${esc(p.week)}<br>Ciudad: ${esc(p.ciudad)} · ${esc(p.regional)}<br>Cadena: ${esc(p.cadena||'—')} · Formato: ${esc(p.formato||'—')}</div>`;
+  $('vSide').innerHTML=window.VAL_MODE?valViewerSide(p):p.crit?`<div class="vm" style="margin-top:12px"><b>Criterios de ejecución</b></div>`+CRITS.map(c=>`<span class="vck ${p.crit[c.key]||'pend'}">${p.crit[c.key]==='ok'?'✔ Cumple':p.crit[c.key]==='no'?'✖ No cumple':'— Sin información'} · ${esc(CRIT_SHORT[c.key])}</span>`).join(''):(p.ext?`<div class="vm" style="margin-top:12px"><b>Extravisibilidad</b></div><span class="vck ${p.ext.status==='valida'?'ok':p.ext.status==='no'?'no':'pend'}">${esc(EXT_LBL[p.ext.status]||'')}</span><span class="vck">Tipo: ${esc(p.ext.tipo||'—')}</span>`:'');
+  $('vLink').href=p.url;
+}
+function stepV(d){
+  if(!VIEW.list.length) return;
+  const ni=VIEW.i+d;
+  if(ni>=0&&ni<VIEW.list.length){VIEW.i=ni;showV();return;}
+  // Al tope de las fotos del PDV: pasa al PDV siguiente (o anterior) del catálogo
+  const g=groupsOf(VIEW.grid),ngi=VIEW.gi+(d>0?1:-1);
+  if(ngi<0||ngi>=g.keys.length) return;
+  VIEW.gi=ngi;VIEW.list=g.map.get(g.keys[ngi])||[];
+  VIEW.i=d>0?0:VIEW.list.length-1;
+  showV();
+}
+function closeV(){$('viewer').hidden=true;$('vImg').src='';}
+
+/* ---------- Render global ---------- */
+function renderAll(){
+  destroyCharts();
+  renderDash();renderRank();renderSos();renderEjec();renderExt();
+  if(!S.model) return;
+}
+function showTab(t){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='p-'+t));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  S.tab=t;
+  setTimeout(()=>Object.values(S.ch).forEach(c=>{try{c.resize();}catch(e){}}),60);
+  window.scrollTo({top:0});
+}
+
+/* ---------- Carga ---------- */
+function loadText(text,name){
+  const raw=parseCSV(text);
+  if(!raw.length||!('ID PDV' in raw[0])||!('Creado en' in raw[0])){toast('El archivo no tiene las columnas esperadas del formulario INCENTIVO TT 2026.');return;}
+  const t=toRecords(raw);
+  S.csvText=text;
+  S.recs=applyEdits(t.recs);S.descartados=t.descartados;S.total=t.total;S.baseName=name;
+  S.names={};S.pdvNames={};
+  for(const r of t.recs){S.names[r.userId]=r.user;S.pdvNames[r.pdvId]=r.pdv;}
+  S.f=DEFAULT_FILTERS();
+  buildOpts();
+  $('status').textContent=`${name} · ${t.recs.length} filas válidas · ${t.descartados} descartadas`;
+  recompute();
+  renderFilterBar();
+}
+
+/* ---------- Eventos ---------- */
+function init(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
+  $('msBar').addEventListener('click',e=>{const b=e.target.closest('button[data-ms]');if(!b||b.disabled) return;e.stopPropagation();openMS(b.dataset.ms,b);});
+  $('msClose').addEventListener('click',closeMS);
+  $('msQ').addEventListener('input',drawMS);
+  $('msAll').addEventListener('click',()=>{const k=S.msOpen;const q=($('msQ').value||'').toLowerCase();(S.opts[k]||[]).filter(([v,t])=>!q||String(t).toLowerCase().includes(q)).forEach(([v])=>S.f[k].add(v));afterFilter();});
+  $('msNone').addEventListener('click',()=>{S.f[S.msOpen].clear();afterFilter();});
+  $('msList').addEventListener('change',e=>{if(e.target.type!=='checkbox') return;const k=S.msOpen,v=e.target.value;if(e.target.checked)S.f[k].add(v);else S.f[k].delete(v);afterFilter();});
+  $('fEst').addEventListener('change',e=>{S.f.est=e.target.value;afterFilter();});
+  $('fInd').addEventListener('change',e=>{S.f.ind=e.target.value;renderRank();});
+  $('fDesde').addEventListener('change',e=>{S.f.desde=e.target.value;afterFilter();});
+  $('fHas').addEventListener('change',e=>{S.f.hasta=e.target.value;afterFilter();});
+  $('btnLimpiar').addEventListener('click',()=>{S.f=DEFAULT_FILTERS();S.q='';closeMS();recompute();renderFilterBar();});
+  $('rank').addEventListener('click',e=>{
+    const th=e.target.closest('th[data-sort]');
+    if(th){const k=th.dataset.sort;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:k==='name'||k==='sup'||k==='regional'||k==='ciudad'||k==='estado'?1:-1};if(k==='pos')S.sort={k:'pos',d:1};renderRank();return;}
+    const tr=e.target.closest('tr[data-uid]');if(tr) openDet(tr.dataset.uid);
+  });
+  $('fileIn').addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      if(rd.result.includes('�')){const rd2=new FileReader();rd2.onload=()=>{saveBase(f.name,rd2.result);loadText(rd2.result,f.name);};rd2.readAsText(f,'windows-1252');return;}
+      saveBase(f.name,rd.result);loadText(rd.result,f.name);
+    };
+    rd.readAsText(f,'UTF-8');
+    e.target.value='';
+  });
+  $('btnBase').addEventListener('click',()=>{const nm=$('baseSel').value;const b=getBases().find(x=>x.name===nm);if(b) loadText(b.csv,b.name);});
+  $('btnCfg').addEventListener('click',()=>{fillCfgForm();renderValidacion();$('cfgModal').hidden=false;});
+  $('btnGuardarCfg').addEventListener('click',()=>{leerCfgForm();saveCfg();recompute();renderValidacion();toast('Configuración guardada y resultados recalculados.');});
+  $('btnResetCfg').addEventListener('click',()=>{CFG=structuredClone(DEF_CFG);saveCfg();fillCfgForm();recompute();renderValidacion();toast('Valores por defecto restablecidos.');});
+  $('btnExp').addEventListener('click',e=>{e.stopPropagation();$('expMenu').hidden=!$('expMenu').hidden;});
+  $('btnPrint').addEventListener('click',()=>window.print());
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#msPop')&&!e.target.closest('.msb')) closeMS();
+    if(!e.target.closest('.rel')) $('expMenu').hidden=true;
+    const c=e.target.closest('[data-close]');if(c) $(c.dataset.close).hidden=true;
+    const rep=e.target.closest('.chip[data-k]');
+  });
+  document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m){if(m.id==='viewer')closeV();else m.hidden=true;}}));
+  document.addEventListener('keydown',e=>{
+    if(!$('viewer').hidden){if(e.key==='Escape')closeV();if(e.key==='ArrowRight')stepV(1);if(e.key==='ArrowLeft')stepV(-1);return;}
+    if(e.key==='Escape'){['cfgModal','detModal'].forEach(id=>$(id).hidden=true);closeMS();}
+  });
+  fillCfgForm();
+  renderBaseSel();
+  const b=getBases();
+  if(!CHART_OK()) $('chNotice').hidden=false;
+  if(b.length){$('baseSel').value=b[0].name;loadText(b[0].csv,b[0].name);}
+  else {renderAll();renderFilterBar();}
+}
+/* ==================== VISUALIZACIONES ANALÍTICAS ==================== */
+const VIZ_PAL=['#002060','#1646A0','#71A0FF','#A9C7FF','#8993A4','#16A36A','#E8A317','#D94A4A'];
+const hex2=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mixC=(a,b,t)=>{const A=hex2(a),B=hex2(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';};
+const heatC=v=>mixC('#EAF1FF','#002060',Math.max(0,Math.min(1,v)));
+const NOTE=(t)=>`<div class="nodata" style="padding:18px">${esc(t)}</div>`;
+function svgCard(title,sub,body,note){
+  return `<div class="cbox"><h4>${esc(title)}</h4><div class="csub">${esc(sub||'')}</div>${body}${note?`<div class="cnote">${esc(note)}</div>`:''}</div>`;
+}
+function heatTable(rows,cols,val,fmtTxt){
+  const head=`<tr><th>&nbsp;</th>${cols.map(c=>`<th class="wrap">${esc(c)}</th>`).join('')}</tr>`;
+  const body=rows.map((r,i)=>`<tr><td><b>${esc(r.l)}</b></td>${cols.map((c,j)=>{const v=val(i,j);const tc=v!=null&&v>0.55?'#fff':'#1E2A3B';return `<td style="text-align:center;background:${v==null?'#F3F5F9':heatC(v)};color:${tc};font-weight:600" title="${esc(r.l)} · ${esc(c)}: ${v==null?'sin información':fmtTxt(v)}">${v==null?'—':fmtTxt(v)}</td>`;}).join('')}</tr>`).join('');
+  return `<div class="tw" style="max-height:440px"><table class="heat"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+}
+function waterfallSvg(steps){
+  const W=640,H=300,pd={l:52,r:14,t:26,b:64};
+  let run=0,maxV=0;const bars=[];
+  for(const s of steps){
+    if(s.kind==='pend'){bars.push({...s,y0:run,y1:run});continue;}
+    if(s.kind==='total'){bars.push({...s,y0:0,y1:s.v});run=s.v;}
+    else{bars.push({...s,y0:run,y1:run+s.v});run+=s.v;}
+  }
+  bars.forEach(b=>{maxV=Math.max(maxV,b.y0,b.y1);});
+  maxV=maxV||1;
+  const Y=v=>pd.t+(H-pd.t-pd.b)*(1-v/maxV);
+  const bw=(W-pd.l-pd.r)/steps.length*0.58;
+  let g='';
+  for(let i=0;i<=4;i++){const v=maxV*i/4;g+=`<line x1="${pd.l}" x2="${W-pd.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF1F6"/><text x="${pd.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="#6B7889">${fmt(v,0)}</text>`;}
+  const cw=(W-pd.l-pd.r)/steps.length;
+  bars.forEach((b,i)=>{
+    const cx=pd.l+cw*i+cw/2,x=cx-bw/2;
+    if(b.kind==='pend'){
+      g+=`<line x1="${x}" x2="${x+bw}" y1="${Y(0)}" y2="${Y(0)}" stroke="#E8A317" stroke-width="2" stroke-dasharray="4 3"/><text x="${cx}" y="${Y(0)-8}" text-anchor="middle" font-size="11" fill="#8a6200" font-weight="700">Pendiente</text>`;
+    }else{
+      const top=Math.min(b.y0,b.y1),hgt=Math.max(1,Math.abs(Y(b.y0)-Y(b.y1)));
+      const col=b.kind==='total'?'#002060':(b.v>=0?'#16A36A':'#D94A4A');
+      const val=b.kind==='total'?b.v:b.v;
+      g+=`<rect x="${x}" y="${Y(Math.max(b.y0,b.y1))}" width="${bw}" height="${Math.max(1,Math.abs(Y(b.y0)-Y(b.y1)))}" fill="${col}" rx="3"><title>${esc(b.l)}: ${fmt(val,1)}</title></rect>`;
+      g+=`<text x="${cx}" y="${Y(Math.max(b.y0,b.y1))-6}" text-anchor="middle" font-size="11" font-weight="700" fill="#1E2A3B">${b.kind==='delta'&&b.v>=0?'+':''}${fmt(val,b.kind==='delta'?1:0)}</text>`;
+      if(i<bars.length-1&&b.kind!=='total'&&bars[i+1]&&bars[i+1].kind!=='pend'){const yy=Y(b.y1);g+=`<line x1="${x+bw}" x2="${x+cw}" y1="${yy}" y2="${yy}" stroke="#9AA7BA" stroke-dasharray="3 3"/>`;}
+    }
+    g+=`<text x="${cx}" y="${H-38}" text-anchor="middle" font-size="11" fill="#1E2A3B">${esc(b.l)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cascada">${g}</svg>`;
+}
+function funnelSvg(stages){
+  const W=640,rowH=54,H=stages.length*rowH+10;
+  const first=stages[0]?stages[0].v:0;
+  let g='';
+  stages.forEach((s,i)=>{
+    const y=i*rowH+6,wMax=290,w=first?Math.max(6,wMax*s.v/first):6,cx=325;
+    const prev=i?stages[i-1].v:null;
+    g+=`<rect x="${cx-w/2}" y="${y}" width="${w}" height="${rowH-14}" rx="4" fill="${VIZ_PAL[Math.min(i,4)]}"><title>${esc(s.l)}: ${s.v}</title></rect>`;
+    g+=`<text x="${cx}" y="${y+(rowH-14)/2+5}" text-anchor="middle" font-size="13" font-weight="700" fill="${i>=2?'#fff':'#fff'}">${fmt(s.v,0)}</text>`;
+    g+=`<text x="4" y="${y+(rowH-14)/2+4}" font-size="12" fill="#1E2A3B" font-weight="600">${esc(s.l)}</text>`;
+    const pf=first?s.v/first:null,pp=prev!=null&&prev?s.v/prev:null;
+    g+=`<text x="${W-4}" y="${y+(rowH-14)/2+4}" text-anchor="end" font-size="11" fill="#6B7889">${porc(pf,0)} del total${i?' · '+porc(pp,0)+' del paso anterior':''}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Embudo">${g}</svg>`;
+}
+function toggleVs(tr){const d=tr.nextElementSibling;if(d&&d.classList.contains('vsd')) d.hidden=!d.hidden;}
+function treemapSvg(items){
+  const W=640,H=300;
+  const data=items.map((it,i)=>({...it,ci:i})).filter(it=>it.v>0).sort((a,b)=>b.v-a.v);
+  const total=data.reduce((a,b)=>a+b.v,0);
+  if(!total) return NOTE('Sin datos con la selección actual.');
+  const rects=[];
+  const lay=(arr,x,y,w,h)=>{
+    const sm=arr.reduce((a,b)=>a+b.v,0);
+    if(arr.length===1){rects.push({...arr[0],x,y,w,h});return;}
+    let best=1,bd=Infinity,acc=0;
+    for(let k=1;k<arr.length;k++){acc+=arr[k-1].v;const d=Math.abs(acc-sm/2);if(d<bd){bd=d;best=k;}}
+    const L=arr.slice(0,best),R=arr.slice(best);
+    const sl=L.reduce((a,b)=>a+b.v,0)/sm;
+    if(w>=h){lay(L,x,y,w*sl,h);lay(R,x+w*sl,y,w*(1-sl),h);}
+    else{lay(L,x,y,w,h*sl);lay(R,x,y+h*sl,w,h*(1-sl));}
+  };
+  lay(data,0,0,W,H);
+  const g=rects.map(r=>{
+    const col=VIZ_PAL[r.ci%VIZ_PAL.length],tc=(r.ci%VIZ_PAL.length)>=3&&(r.ci%VIZ_PAL.length)!==4?'#002060':'#fff';
+    const pc=r.v/total;
+    const txt=r.w>80&&r.h>40?`<text x="${r.x+8}" y="${r.y+20}" font-size="13" font-weight="700" fill="${tc}">${esc(r.l)}</text><text x="${r.x+8}" y="${r.y+38}" font-size="12" fill="${tc}">${fmt(r.v,0)} caras · ${porc(pc,1)}</text>`:'';
+    return `<g><rect x="${r.x+1}" y="${r.y+1}" width="${Math.max(0,r.w-2)}" height="${Math.max(0,r.h-2)}" fill="${col}" rx="3"><title>${esc(r.l)}: ${fmt(r.v,0)} caras (${porc(pc,1)})</title></rect>${txt}</g>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Mapa de árbol">${g}</svg>`;
+}
+function quart(vals){
+  const s=[...vals].sort((a,b)=>a-b);
+  const q=p=>{const pos=(s.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return s[lo]+(s[hi]-s[lo])*(pos-lo);};
+  const q1=q(.25),med=q(.5),q3=q(.75),iqr=q3-q1;
+  const inside=s.filter(v=>v>=q1-1.5*iqr&&v<=q3+1.5*iqr);
+  return {q1,med,q3,lo:inside[0],hi:inside[inside.length-1],out:s.filter(v=>v<q1-1.5*iqr||v>q3+1.5*iqr),n:s.length,min:s[0],max:s[s.length-1]};
+}
+function boxSvg(groups){
+  const gs=groups.filter(g=>g.vals.length);
+  if(!gs.length) return NOTE('Sin datos suficientes con la selección actual.');
+  const W=640,H=300,pd={l:44,r:14,t:16,b:56};
+  const vmax=Math.max(1,...gs.flatMap(g=>g.vals));
+  const Y=v=>pd.t+(H-pd.t-pd.b)*(1-v/vmax);
+  const cw=(W-pd.l-pd.r)/gs.length;
+  let g='';
+  for(let i=0;i<=4;i++){const v=vmax*i/4;g+=`<line x1="${pd.l}" x2="${W-pd.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF1F6"/><text x="${pd.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="#6B7889">${fmt(v,0)}</text>`;}
+  gs.forEach((gr,i)=>{
+    const st=quart(gr.vals),cx=pd.l+cw*i+cw/2,bw=Math.min(54,cw*.5);
+    g+=`<line x1="${cx}" x2="${cx}" y1="${Y(st.hi)}" y2="${Y(st.lo)}" stroke="#8993A4"/>`;
+    g+=`<line x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${Y(st.hi)}" y2="${Y(st.hi)}" stroke="#8993A4"/><line x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${Y(st.lo)}" y2="${Y(st.lo)}" stroke="#8993A4"/>`;
+    g+=`<rect x="${cx-bw/2}" y="${Y(st.q3)}" width="${bw}" height="${Math.max(1,Y(st.q1)-Y(st.q3))}" fill="#A9C7FF" stroke="#1646A0" rx="3"><title>${esc(gr.l)} · mediana ${fmt(st.med,1)} · Q1 ${fmt(st.q1,1)} · Q3 ${fmt(st.q3,1)} · n=${st.n}</title></rect>`;
+    g+=`<line x1="${cx-bw/2}" x2="${cx+bw/2}" y1="${Y(st.med)}" y2="${Y(st.med)}" stroke="#002060" stroke-width="2.5"/>`;
+    st.out.forEach(o=>{g+=`<circle cx="${cx}" cy="${Y(o)}" r="4" fill="none" stroke="#D94A4A" stroke-width="1.5"><title>Atípico: ${fmt(o,1)}</title></circle>`;});
+    g+=`<text x="${cx}" y="${H-34}" text-anchor="middle" font-size="11" fill="#1E2A3B">${esc(String(gr.l).slice(0,22))}</text><text x="${cx}" y="${H-18}" text-anchor="middle" font-size="10" fill="#6B7889">mediana ${fmt(st.med,1)} · n=${st.n}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Diagrama de cajas">${g}</svg>`;
+}
+function lollipopSvg(items){
+  const it=items.filter(x=>x.v!=null);
+  if(!it.length) return NOTE('Sin mercaderistas con cumplimiento calculado.');
+  const rowH=28,lw=200,W=640,pw=W-lw-70,H=it.length*rowH+30;
+  let g='';
+  for(let i=0;i<=4;i++){const v=i*25,x=lw+pw*v/100;g+=`<line x1="${x}" x2="${x}" y1="6" y2="${H-22}" stroke="#EEF1F6"/><text x="${x}" y="${H-6}" text-anchor="middle" font-size="10" fill="#6B7889">${v}%</text>`;}
+  it.forEach((x,i)=>{
+    const y=i*rowH+rowH/2+6,px=lw+pw*Math.max(0,Math.min(100,x.v))/100;
+    g+=`<text x="4" y="${y+4}" font-size="11" fill="#1E2A3B">${esc(String(x.l).slice(0,30))}</text>`;
+    g+=`<line x1="${lw}" x2="${px}" y1="${y}" y2="${y}" stroke="${x.color}" stroke-width="2.5"/><circle cx="${px}" cy="${y}" r="6" fill="${x.color}"><title>${esc(x.l)}: ${fmt(x.v,1)} %</title></circle>`;
+    g+=`<text x="${px+10}" y="${y+4}" font-size="11" font-weight="700" fill="#1E2A3B">${fmt(x.v,1)} %</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ranking visual">${g}</svg>`;
+}
+const QUAD={id:'quad',afterDraw(ch,args,opt){
+  if(!opt) return;const {ctx,chartArea:a,scales}=ch;ctx.save();ctx.strokeStyle='#9AA7BA';ctx.setLineDash([4,4]);
+  if(opt.x!=null&&scales.x){const x=scales.x.getPixelForValue(opt.x);ctx.beginPath();ctx.moveTo(x,a.top);ctx.lineTo(x,a.bottom);ctx.stroke();}
+  if(opt.y!=null&&scales.y){const y=scales.y.getPixelForValue(opt.y);ctx.beginPath();ctx.moveTo(a.left,y);ctx.lineTo(a.right,y);ctx.stroke();}
+  ctx.restore();
+}};
+function bubbleChart(id,pts,o){
+  const has=pts.length>0;
+  const cols=pts.map(p=>p.c||'#002060');
+  const ds=[{label:o.label||'Mercaderistas',data:pts.map(p=>({x:p.x,y:p.y,r:p.r,n:p.n,z:p.z})),backgroundColor:cols.map(c=>c+'B3'),borderColor:cols,borderWidth:1}];
+  const cfg={type:'bubble',data:{datasets:ds},plugins:[QUAD],options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},quad:{x:o.qx,y:o.qy},tooltip:{callbacks:{label:c=>{const d=c.raw;return `${d.n}: ${fmt(d.x,1)}${o.xs||''} · ${fmt(d.y,1)}${o.ys||''}${d.z!=null?' · '+o.zl+' '+fmt(d.z,0):''}`;}}}},
+    scales:{x:{title:{display:true,text:o.xt,font:{size:11}},grid:{color:'#EEF1F6'},min:o.xmin,max:o.xmax,ticks:{font:{size:11}}},y:{title:{display:true,text:o.yt,font:{size:11}},grid:{color:'#EEF1F6'},min:o.ymin,max:o.ymax,beginAtZero:!!o.beginY,ticks:{font:{size:11}}}}}};
+  return {has,cfg,id,h:o.h||300};
+}
+function lineChart(id,labels,series,o){
+  return {has:labels.length>1,h:o.h||280,id,cfg:{type:'line',data:{labels,datasets:series.map(s=>({label:s.l,data:s.d,borderColor:s.c,backgroundColor:s.f||s.c,borderWidth:s.w||2,borderDash:s.dash||[],pointRadius:s.pr??3,tension:.25,fill:!!s.fill,spanGaps:true}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y==null?'—':fmt(c.parsed.y,1)}${o.pct?' %':''}`}}},scales:{y:{beginAtZero:!!o.zero,grid:{color:'#EEF1F6'},ticks:{font:{size:11},callback:v=>o.pct?v+' %':v}},x:{grid:{display:false},ticks:{font:{size:11}}}}}}};
+}
+function areaChart(id,labels,series,o){
+  return {has:labels.length>1,h:o.h||280,id,cfg:{type:'line',data:{labels,datasets:series.map(s=>({label:s.l,data:s.d,borderColor:s.c,backgroundColor:s.c+'CC',fill:true,stacked:true,pointRadius:2,borderWidth:1.5,tension:.25}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y,1)} %`}}},scales:{y:{stacked:true,min:0,max:100,grid:{color:'#EEF1F6'},ticks:{font:{size:11},callback:v=>v+' %'}},x:{grid:{display:false},ticks:{font:{size:11}}}}}}};
+}
+function radarChart(id,labels,series,o){
+  return {has:series.some(s=>s.d.some(v=>v!=null)),h:o.h||300,id,cfg:{type:'radar',data:{labels,datasets:series.map(s=>({label:s.l,data:s.d,borderColor:s.c,backgroundColor:s.c+(s.fill?'33':'00'),borderWidth:s.w||2,pointRadius:3,borderDash:s.dash||[],spanGaps:false}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.r==null?'—':fmt(c.parsed.r,1)} %`}}},scales:{r:{min:0,max:100,ticks:{stepSize:25,font:{size:10},backdropColor:'transparent',callback:v=>v+' %'},grid:{color:'#E3E8F0'},angleLines:{color:'#E3E8F0'},pointLabels:{font:{size:12,weight:'600'}}}}}}};
+}
+function donutChart(id,labels,vals,colors,o){
+  const tot=vals.reduce((a,b)=>a+b,0);
+  const lab=labels.map((l,i)=>`${l} · ${vals[i]} (${tot?fmt(vals[i]/tot*100,1):'0'} %)`);
+  return {has:tot>0,h:o.h||260,id,cfg:{type:'doughnut',data:{labels:lab,datasets:[{data:vals,backgroundColor:colors,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>`${labels[c.dataIndex]}: ${c.raw} (${tot?fmt(c.raw/tot*100,1):0} %)`}}}}}};
+}
+function stackPct(id,labels,series,o){
+  const has=labels.length>0;
+  return {has,h:o.h||Math.max(260,labels.length*30+80),id,cfg:{type:'bar',data:{labels,datasets:series.map(s=>({label:s.l,data:s.d,backgroundColor:s.c,borderRadius:2,barThickness:22}))},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.x,1)} %`}}},scales:{x:{stacked:true,min:0,max:100,grid:{color:'#EEF1F6'},ticks:{callback:v=>v+' %',font:{size:11}}},y:{stacked:true,grid:{display:false},ticks:{font:{size:11},autoSkip:false}}}}}};
+}
+function heatCard(title,sub,html,note){return svgCard(title,sub,html,note);}
+function runCharts(list){list.forEach(c=>chart(c.id,c.cfg,c.has,c.h));}
+function holder(id,h){return `<div class="cw" id="${id}" style="height:${h||280}px"></div>`;}
+
+/* ---- datos auxiliares ---- */
+function sosByDate(recs){
+  const subs=new Map();
+  for(const r of recs){
+    if(!norm(r.seccion).startsWith('SOS')||!isSosCara(r)) continue;
+    let s=subs.get(r.subKey);if(!s){s={date:r.date,cat:catOf(r.seccion),rows:[]};subs.set(r.subKey,s);}
+    s.rows.push(r);
+  }
+  const byD=new Map();
+  for(const s of subs.values()){
+    const vals=f=>s.rows.filter(r=>f(norm(r.pregunta))).map(r=>num(r.texto)??num(r.numero)).filter(v=>v!==null);
+    const Sv=vals(n=>n==='CARAS SAVITAL'),Sev=vals(n=>n==='CARAS SEDAL'),Dv=vals(n=>n==='CARAS DOVE'),Cv=vals(n=>n.includes('COMPETENCIA'));
+    if(!(Sv.length&&Sev.length&&Cv.length&&(Dv.length||s.cat==='ANT'))) continue;
+    const C=CFG.compMode==='max'?Math.max(...Cv):sum(Cv);
+    const o=byD.get(s.date)||{date:s.date,S:0,Se:0,D:0,C:0};
+    o.S+=sum(Sv);o.Se+=sum(Sev);o.D+=sum(Dv);o.C+=C;byD.set(s.date,o);
+  }
+  return [...byD.values()].sort((a,b)=>a.date<b.date?-1:1).map(o=>{const t=o.S+o.Se+o.D+o.C;return {...o,tot:t,bpc:t?(o.S+o.Se+o.D)/t:null};});
+}
+const estColor=e=>e==='Cumple'?C_OK:e==='No cumple'?C_NO:C_PEN;
+const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+
+/* ---- DASHBOARD ---- */
+function renderDash(){
+  const M=S.model;if(!M){emptyPanel('dash');return;}
+  const R=resF(),n=R.length||1;
+  const ia=indAvg(R);
+  const supMap=new Map();
+  R.forEach(r=>{const s=uInfo(r).sup;if(s==='Sin dato') return;if(!supMap.has(s)) supMap.set(s,[]);supMap.get(s).push(r);});
+  const sups=[...supMap.entries()].map(([k,us])=>({k,us}));
+  const supN=sups.length;
+  const cumple=R.filter(r=>r.estado==='Cumple').length,noc=R.filter(r=>r.estado==='No cumple').length;
+  const pr=R.filter(r=>r.pctBase!=null).map(r=>r.pctBase);
+  const avgPct=avgOf(pr);
+  const kp=[
+    kpi(R.length,'Mercaderistas participantes','Con registros en la selección',`${M.pdvCount} PDV en la base`),
+    kpi(supN||'Sin dato','Supervisores participantes',supN?'Según Jefe directo nombre':'Sin columna de jefe directo',''),
+    kpi(M.pdvCount,'PDV asignados','PDV con al menos un registro',''),
+    kpi(M.pdvEval,'PDV evaluados','PDV con alguna captura válida',M.pdvCount?`${porc(M.pdvEval/M.pdvCount,0)} de los PDV`:''),
+    kpi(porc(avgPct),'Promedio de cumplimiento','Sobre 100 puntos base',''),
+    kpi(cumple,'Mercaderistas que cumplen','Estado Cumple',`de ${R.length} mercaderistas`,'k2'),
+    kpi(M.popTotal,'Ejecuciones POP','Con foto válida según configuración',''),
+    kpi(M.extValid,'Extravisibilidades válidas','Sí + tipo + evidencia',`${M.extCount.no} no implementadas`,'k2')
+  ].join('');
+  // 1) Radar: indicadores generales y por supervisor
+  const avgFor=us=>({sos:avgOf(us.filter(r=>r.sosPts!=null).map(r=>r.sosPts/CFG.puntosSOS)),plan:avgOf(us.filter(r=>r.planPct!=null).map(r=>r.planPct)),ext:avgOf(us.filter(r=>r.extPts!=null).map(r=>r.extPts/CFG.puntosExt))});
+  const toP=a=>[pcn(a.sos),pcn(a.plan),pcn(a.ext)];
+  const palS=['#71A0FF','#E8A317','#16A36A','#D94A4A','#8993A4','#A9C7FF','#1646A0'];
+  const radS=[{l:'General',d:toP(ia),c:'#002060',fill:true,w:3}].concat(sups.slice(0,7).map((s,i)=>({l:s.k,d:toP(avgFor(s.us)),c:palS[i],dash:[4,3]})));
+  const rad=radarChart('d_rad',['SOS','Planometría','Extravisibilidad'],radS,{h:300});
+  // 2) Dona de estados
+  const don=donutChart('d_don',['PDV evaluados','PDV sin evaluar'],[M.pdvEval,Math.max(0,M.pdvCount-M.pdvEval)],['#002060','#C9D2DF'],{h:260});
+  // 3) Curva acumulada de puntaje total (filtro-consciente)
+  const tots=R.map(r=>r.total).filter(x=>x!=null);
+  const levels=[];for(let x=0;x<=100;x+=5) levels.push(x);
+  const ecdfData=levels.map(x=>tots.length?pcn(tots.filter(t=>t>=x).length/tots.length):null);
+  const ecdf=lineChart('d_ecdf',levels.map(x=>String(x)),[{l:'% de mercaderistas con puntaje igual o mayor',c:'#002060',w:3,d:ecdfData,pr:2,fill:true}],{pct:true,h:300});
+  // 4) Heatmap supervisor × indicador
+  const hm=sups.map(s=>({l:s.k,a:avgFor(s.us)}));
+  const heatHtml=hm.length?heatTable(hm.map(x=>({l:x.l})),['SOS','Planometría','Extravisibilidad'],(i,j)=>[hm[i].a.sos,hm[i].a.plan,hm[i].a.ext][j],v=>porc(v,0)):NOTE('La base no incluye la columna Jefe directo nombre.');
+  // 5) Cascada del puntaje
+  const sumOf=k=>R.filter(r=>r[k]!=null).reduce((a,r)=>a+r[k],0);
+  const anyNull=k=>R.some(r=>r[k]==null);
+  const allNull=k=>R.length>0&&R.every(r=>r[k]==null);
+  const steps=[
+    {l:'SOS',v:sumOf('sosPts'),kind:'delta'},
+    {l:'Planometría',v:sumOf('planPts'),kind:'delta'},
+    {l:'Extravisibilidad',v:sumOf('extPts'),kind:'delta'},
+    {l:'Adicional POP',v:R.reduce((a,r)=>a+r.popPts,0),kind:'delta'},
+    {l:'Total',v:R.reduce((a,r)=>a+r.total,0),kind:'total'}
+  ];
+  const wfNote='Cada barra muestra cuántos puntos aporta el indicador al total de la selección.';
+  // 6) Hallazgos
+  const cadG=groupAgg(e=>e.m.cadena),supG=groupAgg(e=>e.m.sup).filter(x=>x.k);
+  const hall=buildHallazgos(R,ia,cadG,supG,supN>0);
+  $('dash').innerHTML=`
+    <div class="kpis">${kp}</div>
+    <div class="grid g2">
+      ${svgCard('¿Qué indicador sostiene el resultado y cuál lo frena?','Cumplimiento promedio por indicador (%) · general y por supervisor',holder('d_rad',300),'Escala 0–100 % en todos los ejes para comparar sin distorsión.')}
+      ${svgCard('¿Qué proporción de los PDV asignados ya fue evaluada?','PDV evaluados frente a PDV asignados, con valor absoluto y porcentaje',holder('d_don',260),'')}
+    </div>
+    <div class="grid g2">
+      ${svgCard('¿Cuántos mercaderistas alcanzan cada nivel de puntaje?','Curva acumulada: % de mercaderistas de la selección con puntaje igual o mayor a cada valor',tots.length?holder('d_ecdf',300):NOTE('Sin puntajes calculados con la selección actual.'),'Lectura: en el eje horizontal, el puntaje; en el vertical, qué porcentaje lo alcanza o supera.')}
+      ${svgCard('¿Dónde están las brechas por supervisor e indicador?','Porcentaje de cumplimiento por indicador (más intenso = mejor)',heatHtml,'')}
+    </div>
+    <div class="grid g2">
+      ${svgCard('¿De dónde sale el puntaje total?','Contribución de cada indicador y del adicional POP al total de puntos',waterfallSvg(steps),wfNote)}
+      <div class="hall"><h3>Resumen ejecutivo (generado con los datos filtrados)</h3>${hall}</div>
+    </div>`;
+  runCharts([rad,don,ecdf]);
+}
+function buildHallazgos(R,ia,cadG,supG,hasSup){
+  const M=S.model,L=[];
+  const ind=[['SOS',ia.sos],['Planometría',ia.plan],['Extravisibilidad',ia.ext]].filter(x=>x[1]!=null);
+  if(ind.length){const mx=ind.reduce((a,b)=>b[1]>a[1]?b:a),mn=ind.reduce((a,b)=>b[1]<a[1]?b:a);
+    L.push(`Indicador con mejor desempeño: <b>${mx[0]}</b> (${porc(mx[1])} de avance promedio).`);
+    if(mn!==mx) L.push(`Indicador con menor desempeño: <b>${mn[0]}</b> (${porc(mn[1])}).`);}
+  else L.push('Indicadores: sin información suficiente para comparar.');
+  if(hasSup){const best=[...supG].filter(x=>x.idx!=null).sort((a,b)=>b.idx-a.idx)[0];if(best)L.push(`Supervisor con mejor resultado: <b>${esc(best.k)}</b> (índice ${porc(best.idx)}).`);}
+  else L.push('Supervisor con mejor resultado: no disponible.');
+  if(R.length){const b=[...R].sort((a,b)=>b.total-a.total)[0];L.push(`Mercaderista con mejor resultado: <b>${esc(b.name)}</b> (${fmt(b.total,1)} puntos).`);}
+  const topC=cadG.filter(x=>x.idx!=null).sort((a,b)=>b.idx-a.idx).slice(0,3);
+  if(topC.length) L.push(`Cadenas con mejores resultados: ${topC.map(x=>`<b>${esc(x.k)}</b> (${porc(x.idx)})`).join(', ')}.`);
+  return `<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+}
+
+/* ---- RANKING (gráficos; la tabla se mantiene) ---- */
+function rankCharts(R){
+  const lol=[...R].filter(r=>r.pctBase!=null).sort((a,b)=>b.pctBase-a.pctBase).map(r=>({l:r.name,v:r.pctBase*100,color:estColor(r.estado)}));
+  const pts=R.filter(r=>r.sosPts!=null&&r.planPts!=null).map(r=>({x:r.sosPts,y:r.planPts,r:4+((r.extPts||0)/CFG.puntosExt)*10,n:r.name,z:r.extPts,c:estColor(r.estado)}));
+  const omit=R.length-pts.length;
+  const bub=bubbleChart('k_bub',pts,{label:'Mercaderistas',xt:`Puntaje SOS (máx. ${CFG.puntosSOS})`,yt:`Puntaje planometría (máx. ${CFG.puntosPlan})`,xs:' pts',ys:' pts',zl:'Extravisibilidad',xmin:0,xmax:CFG.puntosSOS,ymin:0,ymax:CFG.puntosPlan,beginY:true,qx:CFG.puntosSOS/2,qy:CFG.puntosPlan/2,h:320});
+  const hasSup=R.some(r=>uInfo(r).sup!=='Sin dato');
+  const groups=hasSup?(()=>{const m=new Map();R.forEach(r=>{const s=uInfo(r).sup;if(s==='Sin dato') return;if(r.total==null) return;if(!m.has(s)) m.set(s,[]);m.get(s).push(r.total);});return [...m.entries()].map(([k,v])=>({l:k,vals:v}));})():[
+    {l:`SOS (máx. ${CFG.puntosSOS})`,vals:R.filter(r=>r.sosPts!=null).map(r=>r.sosPts)},
+    {l:`Planometría (máx. ${CFG.puntosPlan})`,vals:R.filter(r=>r.planPts!=null).map(r=>r.planPts)},
+    {l:`Extravisibilidad (máx. ${CFG.puntosExt})`,vals:R.filter(r=>r.extPts!=null).map(r=>r.extPts)}];
+  return {html:`
+    <div class="grid gw">
+      ${svgCard('¿Quién lidera el cumplimiento?','Ranking visual: porcentaje de cumplimiento por mercaderista (color = estado)',lollipopSvg(lol),'Los mercaderistas sin cumplimiento calculado no aparecen.')}
+      ${svgCard('¿Qué mercaderistas son equilibrados y cuáles dependen de un solo indicador?','x = puntaje SOS · y = puntaje planometría · tamaño = extravisibilidad',holder('k_bub',320),omit>0?`${omit} mercaderistas sin SOS o planometría calculados no se muestran.`:'')}
+    </div>
+    <div class="grid g2">
+      ${svgCard(hasSup?'¿Qué tan dispersos están los puntajes por supervisor?':'¿Qué tan dispersos están los puntajes por indicador?','Diagrama de cajas: mediana, cuartiles, dispersión y valores atípicos',boxSvg(groups),hasSup?'':'La base no tiene Jefe directo nombre; se muestran los puntajes por indicador.')}
+    </div>`,
+  run:()=>runCharts([bub])};
+}
+
+
+function sosSlots(recs){
+  const subs=new Map();
+  for(const r of recs){
+    if(!norm(r.seccion).startsWith('SOS')||!isSosCara(r)) continue;
+    let s=subs.get(r.subKey);if(!s){s={date:r.date,cat:catOf(r.seccion),pdvId:r.pdvId,rows:[]};subs.set(r.subKey,s);}
+    s.rows.push(r);
+  }
+  const out=[];
+  for(const s of subs.values()){
+    const vals=f=>s.rows.filter(r=>f(norm(r.pregunta))).map(r=>num(r.texto)??num(r.numero)).filter(v=>v!==null);
+    const Sv=vals(n=>n==='CARAS SAVITAL'),Sev=vals(n=>n==='CARAS SEDAL'),Dv=vals(n=>n==='CARAS DOVE'),Cv=vals(n=>n.includes('COMPETENCIA'));
+    if(!(Sv.length&&Sev.length&&Cv.length&&(Dv.length||s.cat==='ANT'))) continue;
+    const C=CFG.compMode==='max'?Math.max(...Cv):sum(Cv);
+    out.push({date:s.date,cat:s.cat,pdv:s.pdvId,S:sum(Sv),Se:sum(Sev),D:sum(Dv),C});
+  }
+  return out;
+}
+const agg4=L=>{const o={S:0,Se:0,D:0,C:0};L.forEach(x=>{o.S+=x.S;o.Se+=x.Se;o.D+=x.D;o.C+=x.C;});o.tot=o.S+o.Se+o.D+o.C;o.bpc=o.tot?(o.S+o.Se+o.D)/o.tot:null;return o;};
+
+/* ---- SOS ---- */
+function renderSos(){
+  const M=S.model;if(!M){emptyPanel('sos');return;}
+  const R=resF(),b=M.brand,tf=b.S+b.Se+b.D+b.C,bp=tf?(b.S+b.Se+b.D)/tf:null;
+  let done=0,pdvDone=0,pdvAll=0;
+  for(const e of M.ev.values()){pdvAll++;let k=0;for(const c of CATS){if(e.sos[c.key]&&!e.sos[c.key].incompleto){done++;k++;}}if(k===3)pdvDone++;}
+  const kp=[
+    kpi(fmt(b.S+b.Se+b.D,0),'Caras Unilever','Savital + Sedal + Dove',''),
+    kpi(fmt(b.S,0),'Caras Savital','Última captura válida por PDV-categoría',''),
+    kpi(fmt(b.Se,0),'Caras Sedal','',''),
+    kpi(fmt(b.D,0),'Caras Dove','Anticaspa no tiene esta pregunta (Dove = 0)',''),
+    kpi(porc(bp),'Participación BPC','(Savital + Sedal + Dove) / total de caras',CFG.baseline!=null?`Referencia ${fmt(CFG.baseline,2)} %`:'Referencia pendiente de configurar','k2'),
+    kpi(pdvDone,'PDV con SOS completo','Las tres categorías con captura completa',`de ${pdvAll} PDV evaluados`),
+    kpi(pdvAll-pdvDone,'PDV en seguimiento de SOS','Registro SOS por completar en alguna categoría',`${done} de ${pdvAll*3} categorías con registro completo`,'k2')
+  ].join('');
+  // 1) Treemap de marcas
+  const tree=treemapSvg([{l:'Savital',v:b.S},{l:'Sedal',v:b.Se},{l:'Dove',v:b.D}]);
+  // 2) Tendencia BPC y 3) áreas por marca
+  const dates=sosByDate(S.fr);
+  const hasTrend=dates.length>=2;
+  const lines=[{l:'Participación BPC',d:dates.map(d=>pcn(d.bpc)),c:'#002060',w:3}];
+  if(CFG.baseline!=null){lines.push({l:'Referencia SOS',d:dates.map(()=>CFG.baseline),c:'#8993A4',dash:[6,4],pr:0});lines.push({l:'Meta (referencia + '+CFG.incremento+' pp)',d:dates.map(()=>CFG.baseline+CFG.incremento),c:'#16A36A',dash:[2,3],pr:0});}
+  const trend=lineChart('s_trend',dates.map(d=>d.date),lines,{pct:true,h:290});
+  const slots=sosSlots(S.fr);
+  const cKeys=[{k:'COS',l:'Cosméticos',c:'#1646A0'},{k:'ANT',l:'Anticaspa',c:'#71A0FF'},{k:'TRA',l:'Tratamiento',c:'#16A36A'}];
+  const totLine=dates.map(d=>pcn(d.bpc));
+  const catLine=k=>dates.map(d=>pcn(agg4(slots.filter(x=>x.cat===k&&x.date===d.date)).bpc));
+  const catSeries=[{l:'Total BPC',c:'#002060',w:3,d:totLine}].concat(cKeys.map(c=>({l:c.l,c:c.c,d:catLine(c.k)})));
+  const evo=lineChart('s_evo',dates.map(d=>d.date),catSeries,{pct:true,h:290});
+  const firstLast=arr=>{const ix=arr.map((x,i)=>x==null?-1:i).filter(i=>i>=0);if(!ix.length) return null;return {s:arr[ix[0]],e:arr[ix[ix.length-1]],sd:dates[ix[0]].date,ed:dates[ix[ix.length-1]].date};};
+  const slopeSeries=catSeries.map(s=>{const fl=firstLast(s.d);return fl?{l:`${s.l} (${fl.sd} → ${fl.ed})`,c:s.c,w:s.w||2,d:[fl.s,fl.e],pr:5}:null;}).filter(Boolean);
+  const slope=lineChart('s_slope',['Inicio','Fin'],slopeSeries,{pct:true,h:290});
+  const tl=firstLast(totLine);
+  const growTxt=tl?`Participación BPC total: ${fmt(tl.s,1)} % (${tl.sd}) → ${fmt(tl.e,1)} % (${tl.ed}), diferencia ${(tl.e-tl.s>=0?'+':'')}${fmt(tl.e-tl.s,1)} pp.`:'Aún no hay dos fechas con registro para comparar inicio y fin.';
+  const ant=dates.map(d=>agg4(slots.filter(x=>x.cat==='ANT'&&x.date===d.date)));
+  const antChart=lineChart('s_ant',dates.map(d=>d.date),[
+    {l:'Savital',c:'#002060',w:3,d:ant.map(o=>pcn(o.tot?o.S/o.tot:null))},
+    {l:'Sedal',c:'#16A36A',w:3,d:ant.map(o=>pcn(o.tot?o.Se/o.tot:null))}],{pct:true,h:290});
+  const ar=areaChart('s_area',dates.map(d=>d.date),[
+    {l:'Savital',c:'#002060',d:dates.map(d=>pcn(d.tot?d.S/d.tot:null))},{l:'Sedal',c:'#1646A0',d:dates.map(d=>pcn(d.tot?d.Se/d.tot:null))},
+    {l:'Dove',c:'#71A0FF',d:dates.map(d=>pcn(d.tot?d.D/d.tot:null))}],{h:290});
+  // 4) Dispersión por mercaderista
+  const pts=R.filter(r=>r.share!=null).map(r=>{const tt=r.tot.S+r.tot.Se+r.tot.D;return {x:pcn(r.share),y:tt,r:3+Math.sqrt(r.pdvEval)*2.4,n:r.name,z:r.pdvEval,c:estColor(r.estado)};});
+  const share=(()=>{const T=R.reduce((a,r)=>a+r.tot.S+r.tot.Se+r.tot.D+r.tot.C,0),B=R.reduce((a,r)=>a+r.tot.S+r.tot.Se+r.tot.D,0);return T?B/T*100:null;})();
+  const sc=bubbleChart('s_sc',pts,{label:'Mercaderistas',xt:'Participación BPC (%)',yt:'Caras Unilever',xs:' %',ys:' caras',zl:'PDV evaluados',xmin:0,xmax:100,beginY:true,qx:share,qy:avgOf(pts.map(p=>p.y)),h:320});
+  // 5) Mapa de calor mercaderista × categoría
+  const cats=[{k:'COS',l:'Cosméticos'},{k:'ANT',l:'Anticaspa'},{k:'TRA',l:'Tratamiento'}];
+  const bpcCat=(r,k)=>{const x=r.cat[k];const t=x.S+x.Se+x.D+x.C;return t?(x.S+x.Se+x.D)/t:null;};
+  const heat=heatTable(R.map(r=>({l:r.name})),cats.map(c=>c.l),(i,j)=>bpcCat(R[i],cats[j].k),v=>porc(v,0));
+  // 6) Cascada de caras
+  const wf=waterfallSvg([{l:'Savital',v:b.S,kind:'delta'},{l:'Sedal',v:b.Se,kind:'delta'},{l:'Dove',v:b.D,kind:'delta'},{l:'Total Unilever',v:b.S+b.Se+b.D,kind:'total'}]);
+  // Hallazgos
+  const cat2=CATS.map(c=>{let s=0,t=0;for(const e of M.ev.values()){const x=e.sos[c.key];if(x&&!x.incompleto){s+=x.S+x.Se+x.D;t+=x.S+x.Se+x.D+x.C;}}return {l:c.label,v:t?s/t:null};}).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
+  const brands=[['Savital',b.S],['Sedal',b.Se],['Dove',b.D]].sort((a,b)=>b[1]-a[1]);
+  const mer=R.filter(r=>r.share!=null).sort((a,b)=>b.share-a.share);
+  let pdvMeta=0,pdvBelow=0,pdvNo=0;
+  if(CFG.baseline!=null){for(const e of M.ev.values()){let s=0,t=0;for(const c of CATS){const x=e.sos[c.key];if(x&&!x.incompleto){s+=x.S+x.Se+x.D;t+=x.S+x.Se+x.D+x.C;}}if(!t){pdvNo++;continue;}const p=s/t*100;if(p>=CFG.baseline+CFG.incremento) pdvMeta++;else if(p<CFG.baseline) pdvBelow++;}}
+  const hl=[];
+  if(tf){hl.push(`Marca con mayor participación: <b>${brands[0][0]}</b> (${porc(brands[0][1]/tf)} de las caras).`);hl.push(`Marca con menor participación: <b>${brands[brands.length-1][0]}</b> (${porc(brands[brands.length-1][1]/tf)}).`);}
+  if(cat2.length){hl.push(`Categoría con mayor participación BPC: <b>${esc(cat2[0].l)}</b> (${porc(cat2[0].v)}).`);hl.push(`Categoría con menor participación BPC: <b>${esc(cat2[cat2.length-1].l)}</b> (${porc(cat2[cat2.length-1].v)}).`);}
+  if(mer.length){hl.push(`Mercaderista con mayor participación BPC: <b>${esc(mer[0].name)}</b> (${porc(mer[0].share)}).`);hl.push(`Mercaderista con menor participación BPC: <b>${esc(mer[mer.length-1].name)}</b> (${porc(mer[mer.length-1].share)}).`);}
+  if(CFG.baseline!=null&&share!=null) hl.push(`Diferencia frente a la referencia: <b>${fmt(share-CFG.baseline,2)} pp</b> (BPC ${porc(share/100)} vs referencia ${fmt(CFG.baseline,2)} %).`);
+  else hl.push('Diferencia frente a la referencia: pendiente de configurar la referencia SOS.');
+  if(CFG.baseline!=null) hl.push(`PDV que alcanzan la meta (referencia + ${CFG.incremento} pp): <b>${pdvMeta}</b> · por debajo de la referencia: <b>${pdvBelow}</b> · sin registro completo: <b>${pdvNo}</b>.`);
+  else hl.push('PDV que alcanzan la meta: pendiente de configurar la referencia SOS.');
+  // Tablas
+  const tMer=R.map(r=>{const u=uInfo(r),t=r.tot,tt=t.S+t.Se+t.D+t.C;return `<tr><td>${esc(u.sup)}</td><td>${esc(r.name)}</td><td class="num">${r.pdvEval}</td><td class="num">${fmt(t.S,0)}</td><td class="num">${fmt(t.Se,0)}</td><td class="num">${fmt(t.D,0)}</td><td class="num">${fmt(t.C,0)}</td><td class="num">${fmt(tt,0)}</td><td class="num">${porc(tt?(t.S+t.Se+t.D)/tt:null)}</td><td>${estadoTag(r.estado)}</td></tr>`;}).join('');
+  const tPdv=[];
+  for(const e of [...M.ev.values()].sort((a,b)=>String(a.m.name).localeCompare(String(b.m.name),'es'))){
+    for(const c of CATS){
+      const x=e.sos[c.key];
+      const base=`<td>${esc(e.m.name)}</td><td>${esc(e.m.user)}</td><td>${esc(e.m.sup||'Sin dato')}</td><td>${esc(e.m.ciudad)}</td><td>${esc(e.m.cadena||'—')}</td><td>${c.label}</td>`;
+      if(!x) tPdv.push(`<tr>${base}<td colspan="5" class="nodata" style="padding:6px">Sin registro</td><td>—</td><td>—</td><td><span class="tag t-gri">Sin registro</span></td></tr>`);
+      else if(x.incompleto) tPdv.push(`<tr>${base}<td colspan="5" style="color:var(--mut)">Registro por completar</td><td>—</td><td>${esc(x.date)}</td><td><span class="tag t-gri">En seguimiento</span></td></tr>`);
+      else {const bb=x.S+x.Se+x.D,t2=bb+x.C;tPdv.push(`<tr>${base}<td class="num">${fmt(x.S,0)}</td><td class="num">${fmt(x.Se,0)}</td><td class="num">${fmt(x.D,0)}</td><td class="num">${fmt(x.C,0)}</td><td class="num">${fmt(t2,0)}</td><td class="num">${porc(t2?bb/t2:null)}</td><td>${esc(x.date)}</td><td><span class="tag t-ok">Completa</span></td></tr>`);}
+    }
+  }
+  const pcG=new Map();
+  for(const x of sosSlots(S.fr)){const k=x.pdv+'|'+x.cat;if(!pcG.has(k)) pcG.set(k,[]);pcG.get(k).push(x);}
+  const catLbl={COS:'Cosméticos',ANT:'Anticaspa',TRA:'Tratamiento'};
+  const vsList=[];
+  for(const [k,L] of pcG){
+    const arr=L.sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0);
+    const f=arr[0],l=arr[arr.length-1];
+    const e=M.ev.get(f.pdv);if(!e) continue;
+    const bf=f.S+f.Se+f.D,bl=l.S+l.Se+l.D;
+    const bpF=(f.S+f.Se+f.D+f.C)?bf/(f.S+f.Se+f.D+f.C):null,bpL=(l.S+l.Se+l.D+l.C)?bl/(l.S+l.Se+l.D+l.C):null;
+    vsList.push({e,cat:f.cat,f,l,bf,bl,bpF,bpL,same:arr.length<2});
+  }
+  vsList.sort((p,q)=>String(p.e.m.name).localeCompare(String(q.e.m.name),'es')||(CATS.findIndex(c=>c.key===p.cat)-CATS.findIndex(c=>c.key===q.cat)));
+  const brandOf=[['Savital','S'],['Sedal','Se'],['Dove','D'],['Competencia','C']];
+  const vsRows=vsList.map(x=>{
+    const dv=(x.bpF!=null&&x.bpL!=null&&!x.same)?fmt((x.bpL-x.bpF)*100,1):'—';
+    const uF=x.f.S+x.f.Se+x.f.D,uL=x.l.S+x.l.Se+x.l.D;
+    const isAnt=x.cat==='ANT';
+    const det=brandOf.map(([lbl,k])=>{
+      if(k==='C') return `<tr><td><b>${lbl}</b></td><td class="num">${fmt(x.f.C,0)}</td><td class="num">—</td><td class="num">${fmt(x.l.C,0)}</td><td class="num">—</td><td class="num">${(x.f.C&&x.l.C&&!x.same)?fmt(x.l.C-x.f.C,0):'—'}</td></tr>`;
+      if(k==='D'&&isAnt) return `<tr><td>${lbl}</td><td colspan="5" class="nodata" style="padding:6px">No aplica en Anticaspa</td></tr>`;
+      const cf=x.f[k],cl=x.l[k];
+      return `<tr><td><b>${lbl}</b></td><td class="num">${fmt(cf,0)}</td><td class="num">${uF?porc(cf/uF):'—'}</td><td class="num">${fmt(cl,0)}</td><td class="num">${uL?porc(cl/uL):'—'}</td><td class="num">${(uF&&uL&&!x.same)?fmt((cl/uL-cf/uF)*100,1):'—'}</td></tr>`;
+    }).join('');
+    const inner=`<table style="width:auto;min-width:640px"><thead><tr><th>Marca</th><th class="num">Caras (1.ª)</th><th class="num">% Unilever (1.ª)</th><th class="num">Caras (última)</th><th class="num">% Unilever (última)</th><th class="num">Variación (pp)</th></tr></thead><tbody>${det}</tbody></table>`;
+    const vbtn=window.VAL_MODE?`<div style="margin-top:8px"><button class="btn sec2" onclick="event.stopPropagation();editarCaras('${x.e.pid}','${x.cat}')">Editar caras</button></div>`:'';
+    return `<tr class="vsr" style="cursor:pointer" onclick="toggleVs(this)" title="Clic para ver marcas"><td>${esc(x.e.m.name)}${descTag(x.e.pid)}</td><td>${esc(x.e.m.user)}</td><td>${esc(x.e.m.sup||'Sin dato')}</td><td>${esc(catLbl[x.cat]||x.cat)}</td><td class="num">${fmt(x.bf,0)}</td><td class="num">${porc(x.bpF)}</td><td>${esc(x.f.date)}</td><td class="num">${fmt(x.bl,0)}</td><td class="num">${porc(x.bpL)}</td><td>${esc(x.l.date)}</td><td class="num">${dv}</td><td class="num">${fmt(x.f.C,0)}</td><td class="num">${fmt(x.l.C,0)}</td></tr><tr class="vsd" hidden><td colspan="13" style="background:#F5F8FD">${inner}${vbtn}</td></tr>`;
+  }).join('');
+
+  const noDates=`<div class="nodata" style="padding:26px">Aún no hay suficiente historial: se necesitan registros SOS en al menos dos fechas distintas para construir una tendencia. Fechas disponibles con la selección: ${dates.length}.</div>`;
+  $('sos').innerHTML=`
+    <div class="kpis">${kp}</div>
+    <div class="grid g2">
+      ${svgCard('¿Cómo empezó y cómo terminó la participación Unilever?','Participación BPC total y por categoría: primera frente a última fecha con registro',hasTrend?holder('s_slope',290):noDates,growTxt)}
+      ${svgCard('¿Cómo evolucionó la participación por categoría?','Participación BPC por fecha de captura (%)',hasTrend?holder('s_evo',290):noDates,CFG.baseline==null?'Referencia SOS pendiente: no se muestra la meta.':'')}
+    </div>
+    <div class="grid g2">
+      ${svgCard('¿Cómo crecen Savital y Sedal en Anticaspa?','Participación de cada marca sobre el total de caras de Anticaspa, por fecha de captura (%)',hasTrend?holder('s_ant',290):noDates,'Dove no aplica en Anticaspa.')}
+      ${svgCard('¿Cómo se reparte la presencia de nuestras marcas?','Treemap: superficie = caras registradas por marca Unilever',tree,'Porcentaje sobre las caras Unilever de la selección.')}
+      ${svgCard('¿La participación BPC mejora, baja o se mantiene?','Tendencia por fecha de captura frente a la referencia y la meta',hasTrend?holder('s_trend',290):noDates,CFG.baseline==null?'Referencia SOS pendiente: se muestra solo la participación.':'')}
+    </div>
+    <div class="grid g2">
+      ${svgCard('¿Qué marcas ganan o pierden participación en el tiempo?','Participación por marca en cada fecha de captura (100 % apilado)',hasTrend?holder('s_area',290):noDates,'')}
+      ${svgCard('¿Qué mercaderistas combinan alta participación y alto volumen de caras?','x = participación BPC · y = caras Unilever · tamaño = PDV evaluados · líneas = promedios de la selección',holder('s_sc',320),'Color = estado de cumplimiento.')}
+    </div>
+    <div class="grid g2">
+      ${svgCard('¿En qué categorías se concentra el bajo desempeño?','Mapa de calor: participación BPC por mercaderista y categoría',heat,'Vacío = sin registro de esa categoría.')}
+      ${svgCard('¿Cómo se compone el total de caras por marca?','Cascada de caras: volumen aportado por cada marca (no es participación porcentual)',wf,'')}
+    </div>
+    <div class="grid g2">
+      <div class="hall"><h3>Hallazgos automáticos de SOS</h3><ul>${hl.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="card"><h3>Participación por mercaderista</h3><div class="tw" style="max-height:360px"><table><thead><tr><th>Supervisor</th><th>Mercaderista</th><th class="num">PDV evaluados</th><th class="num">Savital</th><th class="num">Sedal</th><th class="num">Dove</th><th class="num">Competencia</th><th class="num">Total caras</th><th class="num">BPC</th><th>Estado</th></tr></thead><tbody>${tMer||'<tr><td colspan="10" class="nodata">Sin datos</td></tr>'}</tbody></table></div></div>
+    </div>
+    <details class="tbl" open><summary>Primera vs última captura por PDV y categoría</summary><div class="tw"><table><thead><tr><th>PDV</th><th>Mercaderista</th><th>Supervisor</th><th>Categoría</th><th class="num">Caras Unilever (1.ª)</th><th class="num">BPC (1.ª)</th><th>Fecha 1.ª</th><th class="num">Caras Unilever (última)</th><th class="num">BPC (última)</th><th>Fecha última</th><th class="num">Variación (pp)</th><th class="num">Caras competencia (1.ª)</th><th class="num">Caras competencia (última)</th></tr></thead><tbody>${vsRows||'<tr><td colspan="13" class="nodata">Sin registros SOS completos</td></tr>'}</tbody></table></div></details>`;
+  runCharts([trend,ar,sc,evo,slope,antChart]);
+}
+
+/* ---- EJECUCIÓN ---- */
+function renderEjec(){
+  const M=S.model;if(!M){emptyPanel('ejec');return;}
+  const R=resF();
+  let plOk=0,plEv=0,ejec=0,inc=0;
+  for(const e of M.ev.values()){
+    let bad=false;
+    for(const c of CATS){const p=e.plan[c.key];if(Object.values(p.st).some(s=>s!=='pend')) ejec++;else bad=true;
+      for(const cr of CRITS){const s=p.st[cr.key];if(s!=='pend'){plEv++;if(s==='ok')plOk++;}}}
+    if(bad||(e.sos&&Object.keys(e.sos).length<3)) inc++;
+  }
+  const kp=[
+    kpi(M.pdvEval,'PDV evaluados','Con alguna captura válida',`de ${M.pdvCount} PDV`),
+    kpi(ejec,'Ejecuciones registradas','Categorías con planometría válida',''),
+    kpi(M.popTotal,'Ejecuciones POP','Ejecución material POP cumplida',''),
+    kpi(porc(plEv?plOk/plEv:null),'Cumplimiento de planometría','Criterios cumplidos / criterios con información','k2'),
+    kpi(inc,'PDV con información incompleta','Categorías sin planometría o criterios pendientes','')
+  ].join('');
+  const critPct=(r,k)=>{let ok=0,ev=0;for(const c of CATS){const s=r.cells[c.key+'|'+k];if(s){ok+=s.ok;ev+=s.ok+s.no;}}return ev?ok/ev:null;};
+  const palS=['#71A0FF','#E8A317','#16A36A','#D94A4A','#8993A4','#A9C7FF','#1646A0'];
+  const supMap=new Map();R.forEach(r=>{const s=uInfo(r).sup;if(s==='Sin dato') return;if(!supMap.has(s)) supMap.set(s,[]);supMap.get(s).push(r);});
+  const critsL=CRITS.map(c=>c.label);
+  const avgCrit=us=>CRITS.map(cr=>pcn(avgOf(us.map(r=>critPct(r,cr.key)).filter(v=>v!=null))));
+  const radS=[{l:'General',d:avgCrit(R),c:'#002060',fill:true,w:3}].concat([...supMap.entries()].slice(0,7).map(([k,us],i)=>({l:k,d:avgCrit(us),c:palS[i],dash:[4,3]})));
+  const rad=radarChart('e_rad',critsL,radS,{h:300});
+  // Heatmap mercaderista × criterio
+  const heat=heatTable(R.map(r=>({l:r.name})),CRITS.map(c=>c.label),(i,j)=>critPct(R[i],CRITS[j].key),v=>porc(v,0));
+  // Burbujas planometría vs POP
+  const bub=bubbleChart('e_bub',R.filter(r=>r.planPct!=null).map(r=>({x:pcn(r.planPct),y:r.popN,r:3+Math.sqrt(r.pdvEval)*2.6,n:r.name,z:r.pdvEval,c:estColor(r.estado)})),{label:'Mercaderistas',xt:'Cumplimiento de planometría (%)',yt:'Ejecuciones POP',xs:' %',ys:'',zl:'PDV evaluados',xmin:0,xmax:100,ymin:0,beginY:true,h:320});
+  // 100% apilado por criterio
+  const sc=CRITS.map(cr=>{const a=M.critAgg[cr.key];return {l:cr.label,ok:a.ok,no:a.no,pend:a.pend,t:a.ok+a.no+a.pend};});
+  const stk=stackPct('e_stk',sc.map(x=>x.l),[
+    {l:'Cumple',c:'#16A36A',d:sc.map(x=>x.t?pcn(x.ok/x.t):0)},{l:'No cumple',c:'#D94A4A',d:sc.map(x=>x.t?pcn(x.no/x.t):0)},{l:'Sin información',c:'#C9D2DF',d:sc.map(x=>x.t?pcn(x.pend/x.t):0)}],{h:280});
+  // Hallazgos de ejecución
+  const hl=[];
+  const cr2=CRITS.map(cr=>{const a=M.critAgg[cr.key];const t=a.ok+a.no;return {l:cr.label,v:t?a.ok/t:null,no:a.no};}).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
+  if(cr2.length){hl.push(`Criterio que mejor se cumple: <b>${esc(cr2[0].l)}</b> (${porc(cr2[0].v)}).`);hl.push(`Criterio con más incumplimientos: <b>${esc([...cr2].sort((a,b)=>b.no-a.no)[0].l)}</b> (${[...cr2].sort((a,b)=>b.no-a.no)[0].no} PDV-categorías).`);}
+  const rk=[...R].filter(r=>r.planPct!=null).sort((a,b)=>b.planPct-a.planPct);
+  if(rk.length){hl.push(`Mercaderista con mayor cumplimiento de planometría: <b>${esc(rk[0].name)}</b> (${porc(rk[0].planPct)}).`);hl.push(`Mercaderista con menor cumplimiento: <b>${esc(rk[rk.length-1].name)}</b> (${porc(rk[rk.length-1].planPct)}).`);}
+  hl.push(`Criterios sin información: <b>${R.reduce((a,r)=>a+r.pendCrit,0)}</b>. Estos no se cuentan como incumplimiento.`);
+  // Tablas
+  const head=`<tr><th rowspan="2">Mercaderista</th>${CATS.map(c=>`<th colspan="${CRITS.length}">${esc(c.label)}</th>`).join('')}<th rowspan="2" class="num">% cumplimiento</th><th rowspan="2" class="num">Criterios sin información</th></tr><tr>${CATS.map(()=>CRITS.map(cr=>`<th class="wrap">${esc(cr.label)}</th>`).join('')).join('')}</tr>`;
+  const body=R.map(r=>{
+    const tds=CATS.map(c=>CRITS.map(cr=>{const x=r.cells[c.key+'|'+cr.key]||{ok:0,no:0,pend:0};const t=x.ok+x.no;const bg=t===0?'#E7EAF0':x.no===0?'#D7F0E1':x.ok===0?'#F9D6D6':'#FFF0B3';return `<td style="text-align:center;background:${bg}" title="Cumplidos ${x.ok} · No cumplidos ${x.no} · Sin información ${x.pend}">${t?x.ok+' / '+t:'—'}</td>`;}).join('')).join('');
+    return `<tr><td><b>${esc(r.name)}</b></td>${tds}<td class="num">${porc(r.planPct)}</td><td class="num">${r.pendCrit}</td></tr>`;
+  }).join('');
+  $('ejec').innerHTML=`
+    <div class="kpis">${kp}</div>
+    <div class="grid g2">
+      ${svgCard('¿Dónde están las brechas por mercaderista y criterio?','Mapa de calor: cumplimiento por mercaderista y criterio (más intenso = mejor)',heat,'Vacío = sin información.')}
+    </div>
+    <div class="hall" style="margin-bottom:14px"><h3>Hallazgos de ejecución</h3><ul>${hl.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="sec" style="margin-top:22px">Catálogo fotográfico de planometría <span>Clic en una foto para ampliar · recorre las fotos del mismo PDV y semana</span></div>
+    ${REPcatalog('ejec')}
+    <details class="tbl"><summary>Resumen de cumplimiento por mercaderista, categoría y criterio</summary>
+      <div class="legend"><span><i class="sw" style="background:#D7F0E1"></i>Cumplido en todos los PDV evaluados</span><span><i class="sw" style="background:#FFF0B3"></i>Cumplimiento parcial</span><span><i class="sw" style="background:#F9D6D6"></i>No cumplido</span><span><i class="sw" style="background:#E7EAF0"></i>Sin información</span></div>
+      <div class="tw"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>
+    </details>`;
+  runCharts([]);
+}
+function REPcatalog(k){
+  const isE=k==='ejec';
+  const P=(S.photos||[]).filter(x=>x.vig&&x.tipo===(isE?'Planometría':'Extravisibilidad'));
+  return catalog(isE?'rep_ejec':'rep_ext',P,isE?['COS','ANT','TRA']:['EXT'],c=>isE?CATLBL[c]:'Extravisibilidad');
+}
+
+/* ---- EXTRAVISIBILIDAD ---- */
+function renderExt(){
+  const M=S.model;if(!M){emptyPanel('ext');return;}
+  const R=resF(),x=M.extCount;
+  const implem=x.valida+x.pend;
+  const kp=[
+    kpi(M.pdvEval,'PDV evaluados','Con alguna captura válida',`de ${M.pdvCount} PDV`),
+    kpi(implem,'Extravisibilidades implementadas','Respuesta Sí (válidas y pendientes)',''),
+    kpi(x.valida,'Extravisibilidades válidas','Sí + tipo + evidencia','k2'),
+    kpi(x.pend,'Pendientes de validación','Sí sin tipo o sin foto',''),
+    kpi(x.no,'No implementadas','Respuesta No',''),
+    kpi(porc(implem+x.no?x.valida/(implem+x.no):null),'Porcentaje de cumplimiento','Válidas / PDV con respuesta','k2')
+  ].join('');
+  // Embudo secuencial (sin duplicar PDV)
+  let reportan=0,conTipo=0,conFoto=0,valid=0;
+  for(const e of M.ev.values()){
+    if(e.ext.status==='valida'||e.ext.status==='pend'){reportan++;if(e.ext.tipo){conTipo++;if(e.ext.fotos>0){conFoto++;}}}
+    if(e.ext.status==='valida') valid++;
+  }
+  const funnel=funnelSvg([{l:'PDV evaluados',v:M.pdvEval},{l:'Reportan extravisibilidad',v:reportan},{l:'Con tipo seleccionado',v:conTipo},{l:'Con fotografía',v:conFoto},{l:'Extravisibilidades válidas',v:valid}]);
+  // Dona de estados
+  const don=donutChart('x_don',['Válidas','Pendientes','No implementadas'],[x.valida,x.pend,x.no],[C_OK,C_PEN,C_NO],{h:260});
+  // Treemap de tipos (solo válidos)
+  const tipos={};for(const e of M.ev.values()) if(e.ext.status==='valida'&&e.ext.tipo) tipos[e.ext.tipo]=(tipos[e.ext.tipo]||0)+1;
+  const tm=treemapSvg(Object.entries(tipos).map(([l,v])=>({l,v})));
+  // Burbujas por supervisor
+  const supX=new Map();
+  for(const e of M.ev.values()){const s=e.m.sup;if(!s) continue;if(!supX.has(s)) supX.set(s,{ev:0,valida:0,pend:0,no:0});const o=supX.get(s);o.ev++;if(e.ext.status in o) o[e.ext.status]++;}
+  const sb=[...supX.entries()].map(([k,o])=>{const ans=o.valida+o.pend+o.no;return {x:ans?pcn(o.valida/ans):0,y:o.ev,r:4+Math.sqrt(o.valida)*3,n:k,z:o.valida,c:'#1646A0'};});
+  const bub=bubbleChart('x_bub',sb,{label:'Supervisores',xt:'Extravisibilidad válida (% de PDV con respuesta)',yt:'PDV evaluados',xs:' %',ys:'',zl:'Válidas',xmin:0,xmax:100,ymin:0,beginY:true,h:300});
+  // Mapa de calor supervisor × ciudad
+  const sups=[...supX.keys()].sort(),cities=[...new Set([...M.ev.values()].map(e=>e.m.ciudad).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const cell=(s,c)=>{let v=0,a=0;for(const e of M.ev.values()){if(e.m.sup!==s||e.m.ciudad!==c) continue;if(e.ext.status==='valida')v++;if(['valida','pend','no'].includes(e.ext.status))a++;}return a?v/a:null;};
+  const heat=sups.length&&cities.length?heatTable(sups.map(s=>({l:s})),cities,(i,j)=>cell(sups[i],cities[j]),v=>porc(v,0)):NOTE('Sin datos de supervisor y ciudad.');
+  // Hallazgos
+  const hl=[];
+  const sortedSup=[...sb].sort((a,b)=>b.x-a.x);
+  if(sortedSup.length){hl.push(`Supervisor con mayor implementación válida: <b>${esc(sortedSup[0].n)}</b> (${fmt(sortedSup[0].x,1)} %).`);hl.push(`Supervisor con menor implementación válida: <b>${esc(sortedSup[sortedSup.length-1].n)}</b> (${fmt(sortedSup[sortedSup.length-1].x,1)} %).`);}
+  hl.push(`De ${M.pdvEval} PDV evaluados, <b>${reportan}</b> reportan extravisibilidad y <b>${valid}</b> quedan válidos. Se pierden <b>${reportan-valid}</b> en validación (sin tipo o sin foto).`);
+  const tm2=Object.entries(tipos).sort((a,b)=>b[1]-a[1]);
+  if(tm2.length) hl.push(`Tipo más implementado entre los válidos: <b>${esc(tm2[0][0])}</b> (${tm2[0][1]} PDV).`);
+  // Tablas
+  const tMer=R.map(r=>{const u=uInfo(r);return `<tr><td>${esc(u.sup)}</td><td>${esc(r.name)}</td><td class="num">${r.capN}</td><td class="num">${r.vN}</td><td class="num">${r.pN}</td><td class="num">${r.nN}</td><td class="num">${porc(r.capN?r.vN/r.capN:null)}</td><td>${estadoTag(r.estado)}</td></tr>`;}).join('');
+  const tPdv=[...M.ev.values()].sort((a,b)=>String(a.m.name).localeCompare(String(b.m.name),'es')).map(e=>{
+    const es=e.ext.status==='valida'?'<span class="tag t-ok">Válida</span>':e.ext.status==='no'?'<span class="tag t-no">No implementada</span>':e.ext.status==='pend'?'<span class="tag t-pen">Pendiente</span>':'<span class="tag t-gri">Sin captura</span>';
+    return `<tr><td>${esc(e.m.name)}</td><td>${esc(e.m.user)}</td><td>${esc(e.m.sup||'Sin dato')}</td><td>${esc(e.m.ciudad)}</td><td>${esc(e.m.cadena||'—')}</td><td>${es}</td><td>${esc(e.ext.tipo||'—')}</td><td class="num">${e.ext.fotos||0}</td><td>${esc(e.ext.date||'—')}</td></tr>`;}).join('');
+  const pend=[...M.ev.values()].filter(e=>e.ext.status==='pend').map(e=>`<tr><td>${esc(e.m.name)}</td><td>${esc(e.m.user)}</td><td>${esc(e.m.ciudad)}</td><td>${e.ext.tipo?'Con tipo':'<span style="color:var(--rojo)">Sin tipo</span>'}</td><td>${e.ext.fotos?'Con foto':'<span style="color:var(--rojo)">Sin foto</span>'}</td><td>${esc(e.ext.date||'—')}</td></tr>`).join('');
+  const tipoRows=Object.entries(tipos).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v}</td></tr>`).join('');
+  $('ext').innerHTML=`
+    <div class="kpis">${kp}</div>
+    <div class="grid g2">
+      ${svgCard('¿En qué etapa se pierden oportunidades de implementación?','Embudo: PDV que avanzan en la secuencia de validación (sin duplicar PDV)',funnel,'Cada etapa es subconjunto de la anterior.')}
+      ${svgCard('¿Cuál es el estado de las extravisibilidades reportadas?','Válidas, pendientes y no implementadas: valor absoluto y porcentaje',holder('x_don',260),'')}
+    </div>
+    <div class="grid g2">
+      ${svgCard('¿Qué tipos de extravisibilidad están implementados?','Mapa de árbol: PDV con extravisibilidad válida por tipo',tm,'Solo registros válidos.')}
+      ${svgCard('¿Qué supervisores implementan más y con mayor validez?','x = % válido · y = PDV evaluados · tamaño = válidas',holder('x_bub',300),'')}
+    </div>
+    <div class="grid g2">
+      ${svgCard('¿Dónde se concentra la implementación válida por supervisor y ciudad?','Mapa de calor: % de extravisibilidad válida (vacío = sin respuesta)',heat,'')}
+      <div class="hall"><h3>Hallazgos de extravisibilidad</h3><ul>${hl.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+    </div>
+    <div class="sec" style="margin-top:22px">Catálogo fotográfico de extravisibilidad <span>Clic en una foto para ampliar · recorre las fotos del mismo PDV y semana</span></div>
+    ${REPcatalog('ext')}
+    <details class="tbl"><summary>Resumen por mercaderista</summary><div class="tw"><table><thead><tr><th>Supervisor</th><th>Mercaderista</th><th class="num">PDV con respuesta</th><th class="num">Válidas</th><th class="num">Pendientes</th><th class="num">No implementadas</th><th class="num">% válidas</th><th>Estado</th></tr></thead><tbody>${tMer||'<tr><td colspan="8" class="nodata">Sin datos</td></tr>'}</tbody></table></div></details>
+    <details class="tbl"><summary>Detalle por PDV</summary><div class="tw"><table><thead><tr><th>PDV</th><th>Mercaderista</th><th>Supervisor</th><th>Ciudad</th><th>Cadena</th><th>Estado</th><th>Tipo</th><th class="num">Fotos</th><th>Fecha captura</th></tr></thead><tbody>${tPdv}</tbody></table></div></details>
+    <details class="tbl"><summary>Detalle de pendientes de validación (${x.pend})</summary><div class="tw"><table><thead><tr><th>PDV</th><th>Mercaderista</th><th>Ciudad</th><th>Tipo</th><th>Evidencia</th><th>Fecha captura</th></tr></thead><tbody>${pend||'<tr><td colspan="6" class="nodata">Sin pendientes</td></tr>'}</tbody></table></div></details>
+    <details class="tbl"><summary>Tipos de extravisibilidad implementados</summary><div class="tw"><table><thead><tr><th>Tipo</th><th class="num">PDV</th></tr></thead><tbody>${tipoRows||'<tr><td colspan="2" class="nodata">Sin tipos registrados</td></tr>'}</tbody></table></div></details>`;
+  runCharts([don,bub]);
+}
+
+/* ---- PUNTOS POR PDV Y GANADOR (reglas de incentivo) ---- */
+function extValidSubs(){
+  // Extravisibilidades válidas distintas por PDV (sin duplicar: PDV + tipo + fecha)
+  const subs=new Map();
+  for(const r of S.fr){
+    if(!norm(r.seccion).includes('EXTRAVISIBILIDAD')) continue;
+    let s=subs.get(r.subKey);if(!s){s={pdvId:r.pdvId,date:r.date,rows:[]};subs.set(r.subKey,s);}
+    s.rows.push(r);
+  }
+  const out=new Map();
+  for(const s of subs.values()){
+    const b=s.rows.find(isExtBool);if(!b||b.bool!==true) continue;
+    const op=s.rows.find(r=>norm(r.pregunta).includes('SELECCIONE LA EXTRAVISIBILIDAD'));
+    const tipo=op&&op.opcion?op.opcion:'';
+    const fotos=s.rows.filter(r=>isPhotoQ(r)&&r.archivo).length;
+    if(!tipo||(CFG.reqFotoExt&&!fotos)) continue;
+    if(!out.has(s.pdvId)) out.set(s.pdvId,new Set());
+    out.get(s.pdvId).add(tipo+'|'+s.date);
+  }
+  return out;
+}
+function growthOf(list){
+  // Crecimiento de participación BPC (pp) entre la primera y la última fecha con captura completa
+  if(!list.length) return null;
+  const d=new Map();
+  list.forEach(x=>{const o=d.get(x.date)||{S:0,Se:0,D:0,C:0};o.S+=x.S;o.Se+=x.Se;o.D+=x.D;o.C+=x.C;d.set(x.date,o);});
+  const ks=[...d.keys()].sort();
+  if(ks.length<2) return null;
+  const bp=o=>{const t=o.S+o.Se+o.D+o.C;return t?(o.S+o.Se+o.D)/t*100:null;};
+  const a=bp(d.get(ks[0])),b=bp(d.get(ks[ks.length-1]));
+  return (a==null||b==null)?null:b-a;
+}
+function pdvPoints(R){
+  const M=S.model;const ids=new Set(R.flatMap(r=>r.pdvIds||[]));
+  const slotsBy=new Map();
+  for(const x of sosSlots(S.fr)){if(!slotsBy.has(x.pdv)) slotsBy.set(x.pdv,[]);slotsBy.get(x.pdv).push(x);}
+  const extBy=extValidSubs();
+  const rows=[];
+  for(const pid of ids){
+    const e=M.ev.get(pid);if(!e) continue;
+    // 1) SOS (40): CAPILARES (COS+ANT juntas) y TRATAMIENTO deben crecer ≥ umbral
+    const sl=slotsBy.get(pid)||[];
+    const gC=growthOf(sl.filter(x=>x.cat!=='TRA'));
+    const gT=growthOf(sl.filter(x=>x.cat==='TRA'));
+    // Sin vs entre primera y última captura en CAPILARES o TRATAMIENTO, el SOS no se evalúa (no suma ni cuenta como cero)
+    let sos=null;
+    if(gC!=null&&gT!=null) sos=(gC>=CFG.incremento&&gT>=CFG.incremento)?CFG.puntosSOS:0;
+    // 2) Ejecución (30): 3 criterios × 3 categorías = 9 validaciones
+    let okN=0,noN=0,penN=0;
+    for(const c of CATS) for(const cr of ['LIN','SEC','PRE']){
+      const st=e.plan[c.key].st[cr];
+      if(st==='ok') okN++; else if(st==='no') noN++; else penN++;
+    }
+    const ejec=noN>0?0:(penN>0?null:CFG.puntosPlan);
+    // 3) POP: 1 punto por ejecución POP válida (una por categoría)
+    let pop=0;for(const c of CATS) if(e.pop[c.key]) pop++;
+    // 4) Extravisibilidad: 30 por cada una válida y evidenciada (acumulable)
+    const extN=extBy.get(pid)?extBy.get(pid).size:0;
+    const ext=extN*CFG.puntosExt;
+    const parts=[sos,ejec].filter(x=>x!=null);
+    const descartado=gC==null||gT==null;
+    rows.push({e,gC,gT,sos,okN,ejec,pop,extN,ext,descartado,total:parts.reduce((a,b)=>a+b,0)+ext+pop});
+  }
+  const byM=new Map();
+  rows.forEach(x=>{const k=x.e.m.user||'Sin nombre';if(!byM.has(k)) byM.set(k,{name:k,sup:x.e.m.sup,n:0,sum:0,sos:0,ejec:0,ext:0,pop:0,items:[]});const o=byM.get(k);o.n++;o.sum+=x.total;o.sos+=x.sos||0;o.ejec+=x.ejec||0;o.ext+=x.ext||0;o.pop+=x.pop||0;o.items.push(x);});
+  const list=[...byM.values()].sort((a,b)=>(b.sum-a.sum)||a.name.localeCompare(b.name,'es'));
+  const win=list[0]||null;
+  const dash=x=>x==null?'—':fmt(x,1);
+  const pp=x=>x==null?'—':(x>=0?'+':'')+fmt(x,1)+' pp';
+  const sumRows=list.map((m,i)=>`<tr${i===0?' style="background:#E8F7EF;font-weight:700"':''}><td class="num">${i+1}</td><td>${esc(m.name)}</td><td>${esc(m.sup||'Sin dato')}</td><td class="num">${m.n}</td><td class="num">${fmt(m.sum,1)}</td><td class="num">${fmt(m.n?m.sum/m.n:0,1)}</td></tr>`).join('');
+  const pdvRows=list.flatMap(m=>m.items.sort((a,b)=>String(a.e.m.name).localeCompare(String(b.e.m.name),'es')).map(x=>`<tr><td>${esc(x.e.m.name)}</td><td>${esc(m.name)}</td><td class="num">${pp(x.gC)}</td><td class="num">${pp(x.gT)}</td><td class="num">${x.descartado?'No cumple':dash(x.sos)}</td><td class="num">${x.okN} de 9</td><td class="num">${dash(x.ejec)}</td><td class="num">${x.pop}</td><td class="num">${x.extN}</td><td class="num">${fmt(x.ext,1)}</td><td class="num"><b>${fmt(x.total,1)}</b></td></tr>`)).join('');
+  const html=`
+    <div class="grid g2">
+      <div class="hall"><h3>Ganador por suma de puntos de sus PDV</h3>${win?`<ul><li><b>${esc(win.name)}</b> con <b>${fmt(win.sum,1)}</b> puntos en <b>${win.n}</b> PDV.</li></ul>`:'<ul><li>Sin PDV evaluados con la selección actual.</li></ul>'}
+        <p style="font-size:12px;color:var(--mut);margin-top:8px">Por PDV: SOS (${CFG.puntosSOS}) si CAPILARES y TRATAMIENTO crecen al menos ${CFG.incremento} pp; ejecución (${CFG.puntosPlan}) si se cumplen las 9 validaciones; 1 punto por POP válido; ${CFG.puntosExt} por cada extravisibilidad válida. Los datos sin información no suman.</p></div>
+    </div>
+    <details class="tbl"><summary>Puntos e indicadores por PDV</summary><div class="tw"><table><thead><tr><th>PDV</th><th>Mercaderista</th><th class="num">Crec. CAPILARES</th><th class="num">Crec. TRATAMIENTO</th><th class="num">SOS</th><th class="num">Validaciones</th><th class="num">Ejecución</th><th class="num">POP</th><th class="num">Extravisibilidades</th><th class="num">Pts extravisibilidad</th><th class="num">Total PDV</th></tr></thead><tbody>${pdvRows||'<tr><td colspan="11" class="nodata">Sin datos</td></tr>'}</tbody></table></div></details>`;
+  return {html,win,list};
+}
+
+/* ---- PDV descartados (sin primera y última captura en CAPILARES o TRATAMIENTO) ---- */
+let _descCache={src:null,set:null};
+function descSet(){
+  if(_descCache.src===S.fr&&_descCache.set) return _descCache.set;
+  const set=new Set();
+  const M=S.model;
+  if(M){
+    const slotsBy=new Map();
+    for(const x of sosSlots(S.fr)){if(!slotsBy.has(x.pdv)) slotsBy.set(x.pdv,[]);slotsBy.get(x.pdv).push(x);}
+    for(const pid of M.ev.keys()){
+      const sl=slotsBy.get(pid)||[];
+      if(growthOf(sl.filter(x=>x.cat!=='TRA'))==null||growthOf(sl.filter(x=>x.cat==='TRA'))==null) set.add(pid);
+    }
+  }
+  _descCache={src:S.fr,set};
+  return set;
+}
+function descTag(pid){return descSet().has(pid)?' <span class="tag t-no" title="Sin primera y última captura para calcular la variación">Descartado</span>':'';}
+
+/* ==================== EDICIONES COMPARTIDAS (Netlify) ==================== */
+let EDITS={sos:{},crit:{},fotos:{}};
+let EDIT_LOG=[];
+let REMOVED=[];
+// Aplica las ediciones guardadas sobre los registros crudos antes de calcular
+function applyEdits(recs){
+  REMOVED=[];
+  const out=[];
+  for(const r of recs){
+    if(r.archivo&&EDITS.fotos[r.archivo]){
+      REMOVED.push({url:r.archivo,pdv:r.pdv,pdvId:r.pdvId,date:r.date,user:r.user,kind:/SUBA FOTO/.test(norm(r.pregunta))?'ext':'plan'});
+      continue;
+    }
+    const so=EDITS.sos[r.subKey];
+    if(so&&so[r.pregunta]!==undefined){out.push({...r,texto:String(so[r.pregunta]),numero:null});continue;}
+    const co=EDITS.crit[r.subKey];
+    if(co&&isCrit(r)){
+      const cat=catOf(r.pregunta);
+      const hit=CRITS.find(cr=>co[cat+'|'+cr.key]!==undefined&&norm(r.opcion).includes(cr.n));
+      if(hit) continue;
+    }
+    out.push(r);
+  }
+  for(const sk of Object.keys(EDITS.crit)){
+    const cmap=EDITS.crit[sk];
+    for(const key of Object.keys(cmap)){
+      if(cmap[key]!=='ok') continue;
+      const [cat,crit]=key.split('|');
+      const cr=CRITS.find(x=>x.key===crit);if(!cr) continue;
+      const tpl=recs.find(r=>r.subKey===sk&&isCrit(r)&&catOf(r.pregunta)===cat);
+      if(!tpl) continue;
+      out.push({...tpl,id:tpl.id+'|'+key,opcion:cr.n,archivo:'',bool:null,texto:'',numero:null});
+    }
+  }
+  return out;
+}
+async function loadEdits(){
+  try{
+    const r=await fetch('/api/ediciones',{cache:'no-store'});
+    if(!r.ok) return false;
+    const d=await r.json();
+    const changed=JSON.stringify(d.edits||{})!==JSON.stringify(EDITS);
+    EDITS=d.edits||EDITS;EDIT_LOG=d.log||[];
+    return changed;
+  }catch(e){return false;}
+}
+function reloadKeep(){
+  if(!S.csvText) return;
+  const keep=S.f;
+  loadText(S.csvText,S.baseName);
+  S.f=keep;recompute();renderFilterBar();
+}
+// Base compartida: se publica desde la herramienta de actualización y se carga sola
+let SHARED_VER=null;
+async function loadShared(){
+  try{
+    const r=await fetch('/api/base',{cache:'no-store',headers:{'x-clave':sessionStorage.getItem('clave')||''}});
+    if(!r.ok) return;
+    const d=await r.json();
+    if(!d.text||d.uploaded===SHARED_VER) return;
+    const first=SHARED_VER===null, keep=S.f;
+    SHARED_VER=d.uploaded;
+    loadText(d.text,d.name);
+    if(!first&&keep){S.f=keep;recompute();renderFilterBar();}
+  }catch(e){}
+}
+function startEdits(){
+  const chk=()=>loadEdits().then(ch=>{if(ch) reloadKeep();});
+  chk();setInterval(chk,60000);
+}
+
+/* ==================== MODO VALIDACIÓN (supervisores) ==================== */
+function askAccess(){
+  if(!sessionStorage.getItem('vpin')&&sessionStorage.getItem('clave')) sessionStorage.setItem('vpin',sessionStorage.getItem('clave'));
+  if(!sessionStorage.getItem('vsup')){
+    const s=prompt('Nombre del supervisor (quedará registrado en cada cambio):');
+    if(!s) return false;
+    sessionStorage.setItem('vsup',s.trim());
+  }
+  if(!sessionStorage.getItem('vpin')){
+    const p=prompt('Clave de validación:');
+    if(!p) return false;
+    sessionStorage.setItem('vpin',p);
+  }
+  return true;
+}
+async function saveOps(ops){
+  if(!askAccess()) return false;
+  let r,d={};
+  try{
+    r=await fetch('/api/ediciones',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:sessionStorage.getItem('vpin'),supervisor:sessionStorage.getItem('vsup'),ops})});
+    d=await r.json().catch(()=>({}));
+  }catch(e){alert('No se pudo conectar para guardar. Revisa la conexión.');return false;}
+  if(!r.ok){
+    if(r.status===401) sessionStorage.removeItem('vpin');
+    alert(d.error||'No se pudo guardar.');
+    return false;
+  }
+  EDITS=d.edits||EDITS;EDIT_LOG=d.log||[];
+  reloadKeep();
+  toast('Cambios guardados');
+  return true;
+}
+function toggleCrit(planKey,cat,crit,cur){
+  if(!planKey||planKey==='null'){alert('Este PDV no tiene planometría registrada para esta categoría.');return;}
+  const nv=cur==='ok'?'no':'ok';
+  saveOps([{type:'crit',subKey:planKey,key:cat+'|'+crit,valor:nv}]);
+}
+function quitarFoto(enc){
+  const url=decodeURIComponent(enc);
+  if(!confirm('¿Quitar esta foto del reporte? Podrás restaurarla desde "Fotos quitadas".')) return;
+  saveOps([{type:'foto',url,valor:true}]);
+}
+function restoreFoto(enc){
+  saveOps([{type:'foto',url:decodeURIComponent(enc),valor:false}]);
+}
+// Tarjeta con controles de validación (sustituye a la de consulta)
+function repCard(x,grid,i){
+  let extra='';
+  if(x.crit) extra=`<ul class="crit">${CRITS.map(c=>{
+    const st=x.crit[c.key];
+    const editable=c.key!=='POP';
+    return `<li${editable?` style="cursor:pointer" onclick="event.stopPropagation();toggleCrit('${x.planKey}','${x.catKey}','${c.key}','${st}')" title="Clic para cambiar"`:''}>${ckIcon(st)} ${CRIT_SHORT[c.key]}</li>`;
+  }).join('')}</ul>`;
+  if(x.ext) extra=`<div class="cc-st cc-meta"><span>Tipo: ${esc(x.ext.tipo||'—')}</span><span>${esc(EXT_LBL[x.ext.status]||'')}</span></div>`;
+  const tag=x.catKey==='EXT'?'EXTRAVISIBILIDAD':(TIPO_LBL[x.catKey]||'');
+  return `<div class="cc" onclick="openRep('${grid}',${i})"><div class="cc-img"><img loading="lazy" src="${esc(x.url)}" alt="Foto" onerror="imgFail(this)"><span class="cc-tag">${esc(tag)}</span></div>`+
+    `<div class="cc-body"><div class="cc-pdv">${esc(x.pdv)}</div><div class="cc-meta"><span>${esc(x.user)}</span><span>${esc(x.date)}</span></div>`+
+    `<div class="cc-meta"><span>${esc(x.ciudad)}</span><span>${esc(x.week)}</span></div>${extra}`+
+    `<button class="btn sec2" style="margin-top:8px" onclick="event.stopPropagation();quitarFoto('${encodeURIComponent(x.url)}')">Quitar foto</button></div></div>`;
+}
+// Visor de fotos en modo validación: criterios editables y botón Quitar foto
+function valViewerSide(p){
+  let h='';
+  if(p.crit){
+    h+=`<div class="vm" style="margin-top:12px"><b>Criterios de ejecución</b><br><small>Clic en un criterio para cambiarlo</small></div>`;
+    h+=CRITS.map(c=>{
+      const st=p.crit[c.key]||'';
+      const lbl=st==='ok'?'✔ Cumple':st==='no'?'✖ No cumple':'— Sin información';
+      if(c.key==='POP') return `<span class="vck ${st||'pend'}">${lbl} · ${esc(CRIT_SHORT[c.key])}</span>`;
+      return `<button class="vck ${st||'pend'}" style="cursor:pointer;display:block;width:100%;text-align:left;margin:4px 0;border:0" onclick="toggleCritV('${encodeURIComponent(p.planKey||'null')}','${encodeURIComponent(p.catKey)}','${c.key}','${st}')">${lbl} · ${esc(CRIT_SHORT[c.key])}</button>`;
+    }).join('');
+  } else if(p.ext){
+    h+=`<div class="vm" style="margin-top:12px"><b>Extravisibilidad</b></div><span class="vck ${p.ext.status==='valida'?'ok':p.ext.status==='no'?'no':'pend'}">${esc(EXT_LBL[p.ext.status]||'')}</span><span class="vck">Tipo: ${esc(p.ext.tipo||'—')}</span>`;
+  }
+  h+=`<button class="btn sec2" style="margin-top:12px;width:100%" onclick="quitarFotoV('${encodeURIComponent(p.url)}')">Quitar foto</button>`;
+  return h;
+}
+function toggleCritV(pkEnc,catEnc,crit,cur){
+  const pk=decodeURIComponent(pkEnc),cat=decodeURIComponent(catEnc);
+  if(!pk||pk==='null'){alert('Este PDV no tiene planometría registrada para esta categoría.');return;}
+  const nv=cur==='ok'?'no':'ok';
+  saveOps([{type:'crit',subKey:pk,key:cat+'|'+crit,valor:nv}]).then(ok=>{if(ok) refrescarVisor();});
+}
+function quitarFotoV(enc){
+  const url=decodeURIComponent(enc);
+  if(!confirm('¿Quitar esta foto del reporte? Podrás restaurarla desde "Fotos quitadas".')) return;
+  saveOps([{type:'foto',url,valor:true}]).then(ok=>{if(ok) closeV();});
+}
+// Reabre el visor en la misma foto tras guardar (los datos se recalculan al guardar)
+function refrescarVisor(){
+  if($('viewer').hidden) return;
+  const cur=VIEW.list[VIEW.i];if(!cur) return;
+  const all=GRIDS[VIEW.grid]||[];
+  const idx=all.findIndex(x=>x.url===cur.url&&x.planKey===cur.planKey);
+  if(idx<0){closeV();return;}
+  openRep(VIEW.grid,idx);
+}
+function removedHtml(kind){
+  const L=REMOVED.filter(x=>x.kind===kind);
+  if(!L.length) return '';
+  return `<details class="tbl" style="margin-top:14px"><summary>Fotos quitadas (${L.length})</summary><div class="tw"><table><thead><tr><th>PDV</th><th>Mercaderista</th><th>Fecha</th><th>Foto</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.pdv)}</td><td>${esc(x.user)}</td><td>${esc(x.date)}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">Ver</a></td><td><button class="btn sec2" onclick="restoreFoto('${encodeURIComponent(x.url)}')">Restaurar</button></td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function logHtml(){
+  if(!EDIT_LOG.length) return '';
+  const names=[...new Set(EDIT_LOG.map(x=>x.who))].sort((p,q)=>p.localeCompare(q,'es'));
+  const me=sessionStorage.getItem('vsup')||'';
+  const opts=names.map(n=>`<option value="${esc(n)}"${n===me?' selected':''}>${esc(n)}</option>`).join('');
+  return `<details class="tbl" open style="margin-top:14px"><summary>Historial de cambios (${EDIT_LOG.length})</summary>
+    <div class="tools" style="margin:8px 0"><label>Ver cambios de: <select id="logSup" onchange="filtrarLog()"><option value="">Todos los supervisores</option>${opts}</select></label><span class="cntreg" id="logCnt"></span></div>
+    <div class="tw"><table><thead><tr><th>Fecha</th><th>Supervisor</th><th>Tipo</th><th>Detalle</th></tr></thead><tbody id="logT">${EDIT_LOG.slice().reverse().map(x=>`<tr data-who="${esc(x.who)}"><td>${esc(new Date(x.ts).toLocaleString('es-EC'))}</td><td>${esc(x.who)}</td><td>${esc(x.tipo)}</td><td>${esc(x.detalle)}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function filtrarLog(){
+  const sel=document.getElementById('logSup');const val=sel?sel.value:'';
+  let n=0;
+  document.querySelectorAll('#logT tr').forEach(tr=>{const show=!val||tr.dataset.who===val;tr.hidden=!show;if(show) n++;});
+  const c=document.getElementById('logCnt');if(c) c.textContent=`${n} cambios`;
+}
+// Editor de caras SOS (propias y de competencia) por captura
+function editarCaras(pid,cat){
+  const rows=S.fr.filter(r=>r.pdvId===pid&&norm(r.seccion).startsWith('SOS')&&catOf(r.seccion)===cat&&isSosCara(r));
+  if(!rows.length){alert('No hay caras registradas para editar.');return;}
+  const subs=new Map();
+  rows.forEach(r=>{if(!subs.has(r.subKey)) subs.set(r.subKey,{date:r.date,user:r.user,rows:[]});subs.get(r.subKey).rows.push(r);});
+  const list=[...subs.entries()].sort((a,b)=>a[1].date<b[1].date?-1:1);
+  const catL=CATLBL[cat]||cat;
+  let h=`<h3 style="margin-top:0">Editar caras · ${esc(catL)}</h3><p class="note" style="margin:0 0 10px">Cambia los valores y guarda. Cada cambio queda registrado con tu nombre.</p>`;
+  list.forEach(([sk,s],si)=>{
+    h+=`<h4 style="margin:12px 0 4px">Captura ${si+1} · ${esc(s.date)} · ${esc(s.user)}</h4><div class="tw"><table><thead><tr><th>Pregunta</th><th class="num">Valor</th></tr></thead><tbody>`+
+      s.rows.map(r=>{const val=r.texto??r.numero??'';return `<tr><td>${esc(r.pregunta)}</td><td class="num"><input type="number" step="1" min="0" style="width:110px" data-sk="${esc(sk)}" data-p="${esc(r.pregunta)}" data-o="${esc(val)}" value="${esc(val)}"></td></tr>`;}).join('')+
+      '</tbody></table></div>';
+  });
+  h+=`<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end"><button class="btn sec2" onclick="cerrarValM()">Cancelar</button><button class="btn" onclick="guardarCaras()">Guardar cambios</button></div>`;
+  let ov=document.getElementById('valM');
+  if(!ov){ov=document.createElement('div');ov.id='valM';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:60';document.body.appendChild(ov);}
+  ov.innerHTML=`<div style="background:#fff;max-width:760px;width:95%;max-height:86vh;overflow:auto;padding:18px;border-radius:12px">${h}</div>`;
+  ov.hidden=false;
+}
+function cerrarValM(){const ov=document.getElementById('valM');if(ov){ov.hidden=true;ov.innerHTML='';}}
+function guardarCaras(){
+  const ops=[];
+  document.querySelectorAll('#valM input[data-sk]').forEach(inp=>{
+    const v=inp.value.trim();
+    if(v!==''&&v!==String(inp.dataset.o)) ops.push({type:'sos',subKey:inp.dataset.sk,pregunta:inp.dataset.p,valor:v});
+  });
+  if(!ops.length){cerrarValM();return;}
+  saveOps(ops).then(ok=>{if(ok) cerrarValM();});
+}
+// Pestañas de validación: fotos quitadas e historial
+const _renderEjec=renderEjec;
+renderEjec=function(){_renderEjec();const el=$('ejec');if(el) el.insertAdjacentHTML('beforeend',removedHtml('plan'));};
+const _renderExt=renderExt;
+renderExt=function(){_renderExt();const el=$('ext');if(el) el.insertAdjacentHTML('beforeend',removedHtml('ext'));};
+const _renderRank=renderRank;
+renderRank=function(){_renderRank();const el=$('rank');if(el) el.insertAdjacentHTML('beforeend',logHtml());};
+
+init();
+startEdits();
+loadShared();
+setInterval(loadShared,60000);
+</script>
+</body>
+</html>

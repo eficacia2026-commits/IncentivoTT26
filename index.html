@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incentivo Canal Tradicional · Unilever 2026</title>
+<style>
+  :root{--bg:#06142E;--line:rgba(255,255,255,.12);--txt:#FFFFFF;--mut:#9FB3D1;--acc:#71A0FF}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);background:radial-gradient(1200px 600px at 50% -10%,#16346B 0%,var(--bg) 60%)}
+  .logos{display:flex;align-items:center;gap:28px;margin-bottom:40px}
+  .logos img{display:block}
+  .logos .sep{width:1px;height:48px;background:var(--line)}
+  h1{margin:0;font-size:30px;font-weight:600;letter-spacing:.2px;text-align:center}
+  .sub{margin:8px 0 32px;color:var(--mut);font-size:15px;text-align:center}
+  .login{display:flex;gap:10px;align-items:center;width:100%;max-width:420px;margin-bottom:8px}
+  .login input{flex:1;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);font-size:15px;outline:none}
+  .login input:focus{border-color:var(--acc)}
+  .login button{padding:12px 18px;border:0;border-radius:8px;background:var(--acc);color:#041033;font:600 15px system-ui;cursor:pointer}
+  .msg{min-height:20px;margin:6px 0 4px;font-size:13px;color:#FF9B9B}
+  .sesion{display:flex;gap:12px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--mut)}
+  .sesion button{background:none;border:0;color:var(--acc);cursor:pointer;font:600 13px system-ui;padding:0}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:18px;width:100%;max-width:960px;margin-top:28px}
+  .card{position:relative;display:flex;flex-direction:column;padding:28px 26px 24px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);color:var(--txt);text-decoration:none;transition:border-color .2s,background .2s,opacity .2s}
+  .card::before{content:"";position:absolute;left:26px;top:0;width:36px;height:2px;background:var(--acc);border-radius:0 0 2px 2px}
+  .card:hover{border-color:rgba(113,160,255,.6);background:rgba(113,160,255,.05)}
+  .card h2{margin:6px 0 8px;font-size:18px;font-weight:600}
+  .card p{margin:0 0 22px;color:var(--mut);font-size:14px;line-height:1.55}
+  .go{margin-top:auto;font-size:14px;font-weight:600;color:var(--acc)}
+  .go::after{content:" →"}
+  .card.off{opacity:.38;cursor:not-allowed;pointer-events:none}
+  .card.off .go{color:var(--mut)}
+  .card.off .go::after{content:" · sin acceso"}
+  footer{margin-top:52px;color:#6F86A8;font-size:12px;letter-spacing:.3px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}.logos{gap:20px}.logos .sep{height:36px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+  <div class="logos">
+    <img src="img/eficacia-blanco.png" alt="Eficacia" height="40">
+    <span class="sep"></span>
+    <img src="img/unilever-blanco.png" alt="Unilever" height="60">
+  </div>
+  <h1>Incentivo Canal Tradicional</h1>
+  <div class="sub">Noviembre – diciembre 2026</div>
+
+  <form class="login" id="login" autocomplete="off">
+    <input type="password" id="clave" placeholder="Clave de acceso" aria-label="Clave de acceso">
+    <button type="submit">Entrar</button>
+  </form>
+  <div class="msg" id="msg"></div>
+  <div class="sesion" id="sesion" hidden><span id="rolTxt"></span><button type="button" id="salir">Salir</button></div>
+
+  <div class="grid">
+    <a class="card off" data-mod="incentivo" data-href="incentivo.html">
+      <h2>Informe del incentivo</h2>
+      <p>Ranking, SOS, Ejecución y Extravisibilidad, con dashboard y catálogo de fotos.</p>
+      <span class="go">Ingresar</span>
+    </a>
+    <a class="card off" data-mod="validacion" data-href="validacion.html">
+      <h2>Validación</h2>
+      <p>Revisión por supervisor: criterios de ejecución, caras de SOS y fotos.</p>
+      <span class="go">Ingresar</span>
+    </a>
+    <a class="card off" data-mod="actualizar" data-href="actualizar.html">
+      <h2>Herramienta de actualización</h2>
+      <p>Publicación de la base de Forms para todo el equipo. Solo administración.</p>
+      <span class="go">Ingresar</span>
+    </a>
+  </div>
+  <footer>Eficacia · Unilever</footer>
+
+<script>
+const ROLES={admin:{label:'Administración',mods:['incentivo','validacion','actualizar']},supervisor:{label:'Supervisor',mods:['validacion']},cliente:{label:'Cliente',mods:['incentivo']}};
+const $=id=>document.getElementById(id);
+function pintar(){
+  const rol=sessionStorage.getItem('rol');
+  const mods=rol&&ROLES[rol]?ROLES[rol].mods:[];
+  document.querySelectorAll('.card').forEach(c=>{
+    const on=mods.includes(c.dataset.mod);
+    c.classList.toggle('off',!on);
+    c.setAttribute('aria-disabled',String(!on));
+    c.setAttribute('href',on?c.dataset.href:'#');
+  });
+  $('login').hidden=!!rol;
+  $('sesion').hidden=!rol;
+  $('rolTxt').textContent=rol&&ROLES[rol]?`Sesión: ${ROLES[rol].label}`:'';
+}
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',e=>{if(c.classList.contains('off')) e.preventDefault();}));
+$('login').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const clave=$('clave').value.trim();
+  $('msg').textContent='';
+  if(!clave){$('msg').textContent='Escriba su clave de acceso.';return;}
+  try{
+    const r=await fetch('/api/acceso',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:clave})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.rol) throw new Error(d.error||'No se pudo validar la clave.');
+    sessionStorage.setItem('rol',d.rol);
+    sessionStorage.setItem('clave',clave);
+    $('clave').value='';
+    pintar();
+  }catch(err){$('msg').textContent=err.message;}
+});
+$('salir').addEventListener('click',()=>{['rol','clave','vpin','vsup'].forEach(k=>sessionStorage.removeItem(k));pintar();});
+pintar();
+</script>
+</body>
+</html>

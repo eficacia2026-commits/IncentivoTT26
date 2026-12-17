@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Herramienta de actualización · Incentivo Canal Tradicional</title>
+<style>
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:radial-gradient(circle at 50% 0%,#12305e 0%,#050d1f 70%);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+  .box{width:100%;max-width:520px;background:#0f2550;border:1px solid #2a5bd7;border-radius:14px;padding:28px;box-sizing:border-box}
+  h1{font-size:22px;margin:0 0 6px}
+  p{color:#b9c9e6;font-size:14px;line-height:1.5}
+  label{display:block;margin-top:16px;font-size:13px;color:#cfe0ff}
+  input{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #2a5bd7;background:#081634;color:#fff;font-size:14px}
+  button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:8px;background:#71A0FF;color:#041033;font:700 15px system-ui;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  .cur{margin-top:16px;font-size:13px;color:#9fb4d9;background:#081634;border-radius:8px;padding:10px}
+  .msg{margin-top:14px;font-size:14px;min-height:18px}
+  .ok{color:#6ee7a8}.err{color:#ff9b9b}
+  a{color:#71A0FF}
+</style>
+<script>(function(){var r=sessionStorage.getItem('rol');var ok={incentivo:['admin','cliente'],validacion:['admin','supervisor'],actualizar:['admin']};var p=location.pathname.split('/').pop().replace('.html','');if(!r||(ok[p]||[]).indexOf(r)<0){location.replace('index.html');}})();</script>
+</head>
+<body>
+<div class="box">
+  <h1>Herramienta de actualización</h1>
+  <p>Cargue la base de Forms (archivo Answer .csv). Al publicarla, el informe y la validación de los supervisores se actualizan para todo el equipo.</p>
+  <div class="cur" id="cur">Consultando la base publicada…</div>
+  <label>Archivo CSV<input type="file" id="f" accept=".csv,.txt"></label>
+  <label>Clave de administrador<input type="password" id="pin" autocomplete="off"></label>
+  <button id="go">Publicar base</button>
+  <div class="msg" id="msg"></div>
+  <p style="margin-top:18px"><a href="index.html">← Volver al inicio</a></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function show(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'');}
+async function cargarActual(){
+  try{
+    const r=await fetch('/api/base',{cache:'no-store',headers:{'x-clave':sessionStorage.getItem('clave')||''}});const d=await r.json();
+    $('cur').textContent=d.name?`Base publicada: ${d.name} · ${new Date(d.uploaded).toLocaleString('es-EC')}`:'Todavía no hay una base publicada.';
+  }catch(e){$('cur').textContent='No se pudo consultar la base publicada.';}
+}
+function leer(f){
+  return new Promise((res,rej)=>{
+    const rd=new FileReader();
+    rd.onerror=()=>rej(new Error('No se pudo leer el archivo.'));
+    rd.onload=()=>{
+      if(rd.result.includes('�')){
+        const r2=new FileReader();
+        r2.onload=()=>res(r2.result);
+        r2.onerror=()=>rej(new Error('No se pudo leer el archivo.'));
+        r2.readAsText(f,'windows-1252');
+      } else res(rd.result);
+    };
+    rd.readAsText(f,'utf-8');
+  });
+}
+$('go').addEventListener('click',async()=>{
+  const f=$('f').files[0],pin=$('pin').value;
+  if(!f) return show('Seleccione el archivo CSV.','err');
+  if(!pin) return show('Escriba la clave de administrador.','err');
+  $('go').disabled=true;show('Publicando…');
+  try{
+    const text=await leer(f);
+    const r=await fetch('/api/base',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin,name:f.name,text})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error||'No se pudo publicar.');
+    show('Base publicada. Ya aparece para todo el equipo.','ok');
+    cargarActual();
+  }catch(e){show(e.message,'err');}
+  $('go').disabled=false;
+});
+cargarActual();
+</script>
+</body>
+</html>
