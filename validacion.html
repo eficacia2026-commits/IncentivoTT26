@@ -2061,9 +2061,9 @@ function editarCaras(pid,cat){
   let ov=document.getElementById('valM');
   if(!ov){ov=document.createElement('div');ov.id='valM';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:60';document.body.appendChild(ov);}
   ov.innerHTML=`<div style="background:#fff;max-width:760px;width:95%;max-height:86vh;overflow:auto;padding:18px;border-radius:12px">${h}</div>`;
-  ov.hidden=false;
+  ov.style.display='flex';ov.hidden=false;
 }
-function cerrarValM(){const ov=document.getElementById('valM');if(ov){ov.hidden=true;ov.innerHTML='';}}
+function cerrarValM(){const ov=document.getElementById('valM');if(ov){ov.hidden=true;ov.style.display='none';ov.innerHTML='';}}
 function guardarCaras(){
   const ops=[];
   document.querySelectorAll('#valM input[data-sk]').forEach(inp=>{
