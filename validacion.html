@@ -1941,7 +1941,7 @@ function askAccess(){
   }
   return true;
 }
-async function saveOps(ops){
+async function saveOpsNow(ops){
   if(!askAccess()) return false;
   let r,d={};
   try{
@@ -1958,6 +1958,9 @@ async function saveOps(ops){
   toast('Cambios guardados');
   return true;
 }
+// Los envíos se hacen uno tras otro para que dos clics seguidos no se pisen en el servidor
+let SAVE_Q=Promise.resolve();
+function saveOps(ops){const run=SAVE_Q.then(()=>saveOpsNow(ops));SAVE_Q=run.catch(()=>{});return run;}
 function toggleCrit(planKey,cat,crit,cur){
   if(!planKey||planKey==='null'){alert('Este PDV no tiene planometría registrada para esta categoría.');return;}
   const nv=cur==='ok'?'no':'ok';
@@ -1976,7 +1979,7 @@ function repCard(x,grid,i){
   let extra='';
   if(x.crit) extra=`<ul class="crit">${CRITS.map(c=>{
     const st=x.crit[c.key];
-    const editable=c.key!=='POP';
+    const editable=true;
     return `<li${editable?` style="cursor:pointer" onclick="event.stopPropagation();toggleCrit('${x.planKey}','${x.catKey}','${c.key}','${st}')" title="Clic para cambiar"`:''}>${ckIcon(st)} ${CRIT_SHORT[c.key]}</li>`;
   }).join('')}</ul>`;
   if(x.ext) extra=`<div class="cc-st cc-meta"><span>Tipo: ${esc(x.ext.tipo||'—')}</span><span>${esc(EXT_LBL[x.ext.status]||'')}</span></div>`;
@@ -1994,7 +1997,6 @@ function valViewerSide(p){
     h+=CRITS.map(c=>{
       const st=p.crit[c.key]||'';
       const lbl=st==='ok'?'✔ Cumple':st==='no'?'✖ No cumple':'— Sin información';
-      if(c.key==='POP') return `<span class="vck ${st||'pend'}">${lbl} · ${esc(CRIT_SHORT[c.key])}</span>`;
       return `<button class="vck ${st||'pend'}" style="cursor:pointer;display:block;width:100%;text-align:left;margin:4px 0;border:0" onclick="toggleCritV('${encodeURIComponent(p.planKey||'null')}','${encodeURIComponent(p.catKey)}','${c.key}','${st}')">${lbl} · ${esc(CRIT_SHORT[c.key])}</button>`;
     }).join('');
   } else if(p.ext){
